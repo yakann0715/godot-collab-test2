@@ -1,0 +1,231 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vampire/hud.gd" id="1_7gyhb"]
+[ext_resource type="FontFile" path="res://assets/fonts/MPLUS1p-Regular.ttf" id="2_ctsr4"]
+[ext_resource type="PackedScene" path="res://scenes/vampire/joystick.tscn" id="3_8kd08"]
+[ext_resource type="Script" path="res://scripts/vampire/joystick_art.gd" id="4_vtwx4"]
+
+[node name="Hud" type="CanvasLayer" unique_id=1836188578]
+layer = 10
+script = ExtResource("1_7gyhb")
+
+[node name="Root" type="Control" parent="." unique_id=564086039]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Flash" type="ColorRect" parent="Root" unique_id=401855789]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 0.12, 0.15, 0)
+
+[node name="HpBg" type="ColorRect" parent="Root" unique_id=557599502]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 336.0
+offset_bottom = 50.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="HpFg" type="ColorRect" parent="Root" unique_id=522800590]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 19.0
+offset_top = 17.0
+offset_right = 333.0
+offset_bottom = 47.0
+mouse_filter = 2
+color = Color(0.85, 0.25, 0.35, 1)
+
+[node name="HpLabel" type="Label" parent="Root" unique_id=30642685]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 24.0
+offset_top = 17.0
+offset_right = 330.0
+offset_bottom = 48.0
+theme_override_fonts/font = ExtResource("2_ctsr4")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "HP 100"
+
+[node name="GaugeBg" type="ColorRect" parent="Root" unique_id=67206051]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 56.0
+offset_right = 336.0
+offset_bottom = 84.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="GaugeFg" type="ColorRect" parent="Root" unique_id=750367465]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 19.0
+offset_top = 59.0
+offset_right = 19.0
+offset_bottom = 81.0
+mouse_filter = 2
+color = Color(0.75, 0.3, 0.95, 1)
+
+[node name="GaugeLabel" type="Label" parent="Root" unique_id=1214823033]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 24.0
+offset_top = 59.0
+offset_right = 330.0
+offset_bottom = 83.0
+theme_override_fonts/font = ExtResource("2_ctsr4")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.95, 0.9, 1, 1)
+text = "必殺ゲージ"
+
+[node name="WaveLabel" type="Label" parent="Root" unique_id=558766708]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 12.0
+offset_right = 220.0
+offset_bottom = 52.0
+theme_override_fonts/font = ExtResource("2_ctsr4")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.9, 0.8, 1)
+horizontal_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="Root" unique_id=1510889778]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -316.0
+offset_top = 14.0
+offset_right = -16.0
+offset_bottom = 48.0
+theme_override_fonts/font = ExtResource("2_ctsr4")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "SCORE 0"
+horizontal_alignment = 2
+
+[node name="ComboLabel" type="Label" parent="Root" unique_id=288833581]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 54.0
+offset_right = 200.0
+offset_bottom = 92.0
+theme_override_fonts/font = ExtResource("2_ctsr4")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.6, 0.4, 1)
+horizontal_alignment = 1
+
+[node name="Banner" type="Label" parent="Root" unique_id=514288401]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -420.0
+offset_top = -140.0
+offset_right = 420.0
+offset_bottom = -70.0
+theme_override_fonts/font = ExtResource("2_ctsr4")
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(1, 0.85, 0.5, 1)
+horizontal_alignment = 1
+
+[node name="StateLabel" type="Label" parent="Root" unique_id=2099308844]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -150.0
+offset_right = 300.0
+offset_bottom = -116.0
+theme_override_fonts/font = ExtResource("2_ctsr4")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.7, 0.75, 1)
+horizontal_alignment = 1
+
+[node name="HelpLabel" type="Label" parent="Root" unique_id=1439266655]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -480.0
+offset_top = -34.0
+offset_right = 480.0
+offset_bottom = -6.0
+theme_override_fonts/font = ExtResource("2_ctsr4")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.88, 0.85, 0.92, 1)
+horizontal_alignment = 1
+
+[node name="AttackButton" type="Button" parent="Root" unique_id=963153953]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -156.0
+offset_top = -116.0
+offset_right = -28.0
+offset_bottom = -28.0
+focus_mode = 0
+theme_override_fonts/font = ExtResource("2_ctsr4")
+theme_override_font_sizes/font_size = 26
+text = "攻撃"
+
+[node name="DashButton" type="Button" parent="Root" unique_id=988464052]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -292.0
+offset_top = -104.0
+offset_right = -172.0
+offset_bottom = -40.0
+focus_mode = 0
+theme_override_fonts/font = ExtResource("2_ctsr4")
+theme_override_font_sizes/font_size = 24
+text = "ダッシュ"
+
+[node name="SpecialButton" type="Button" parent="Root" unique_id=1561691344]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -292.0
+offset_top = -192.0
+offset_right = -172.0
+offset_bottom = -124.0
+focus_mode = 0
+theme_override_fonts/font = ExtResource("2_ctsr4")
+theme_override_font_sizes/font_size = 24
+text = "必殺"
+
+[node name="Joystick" type="Node2D" parent="." unique_id=710057903 instance=ExtResource("3_8kd08")]
+unique_name_in_owner = true
+position = Vector2(120, 590)
+script = ExtResource("4_vtwx4")

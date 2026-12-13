@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vampire/slash_art.gd" id="1_sdl82"]
+
+[node name="SlashFx" type="Node2D" unique_id=2023973619]
+script = ExtResource("1_sdl82")

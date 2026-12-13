@@ -1,0 +1,46 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/sniper/sniper_game.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://scenes/sniper/background.tscn" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/sniper/cover.tscn" id="3_cover"]
+[ext_resource type="PackedScene" path="res://scenes/sniper/gunner.tscn" id="4_gunner"]
+[ext_resource type="PackedScene" path="res://scenes/sniper/hud.tscn" id="5_hud"]
+
+[node name="SniperGame" type="Node2D"]
+script = ExtResource("1_game")
+
+[node name="Background" parent="." instance=ExtResource("2_bg")]
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Cover" parent="." instance=ExtResource("3_cover")]
+position = Vector2(640, 668)
+
+[node name="Gunner" parent="." instance=ExtResource("4_gunner")]
+position = Vector2(640, 662)
+
+[node name="Shots" type="Node2D" parent="."]
+
+[node name="Sparks" type="Node2D" parent="."]
+
+[node name="Markers" type="Node2D" parent="."]
+
+[node name="LaneLeft" type="Marker2D" parent="Markers"]
+position = Vector2(340, 552)
+
+[node name="LaneCenter" type="Marker2D" parent="Markers"]
+position = Vector2(640, 552)
+
+[node name="LaneRight" type="Marker2D" parent="Markers"]
+position = Vector2(940, 552)
+
+[node name="GunnerHome" type="Marker2D" parent="Markers"]
+position = Vector2(640, 662)
+
+[node name="CoverHome" type="Marker2D" parent="Markers"]
+position = Vector2(640, 668)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(640, 360)
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]

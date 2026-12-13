@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/horror/wall_block.gd" id="wall_gd"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(3, 3.4, 3)
+
+[sub_resource type="BoxMesh" id="mesh"]
+size = Vector3(3, 3.4, 3)
+
+[node name="WallBlock" type="StaticBody3D"]
+script = ExtResource("wall_gd")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")

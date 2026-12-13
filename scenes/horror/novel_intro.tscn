@@ -1,0 +1,84 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/horror/novel_intro.gd" id="novel_gd"]
+[ext_resource type="FontFile" path="res://assets/fonts/MPLUS1p-Regular.ttf" id="font"]
+
+[node name="NovelIntro" type="CanvasLayer"]
+layer = -1
+script = ExtResource("novel_gd")
+
+[node name="Bg" type="ColorRect" parent="."]
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 0
+offset_top = 0
+offset_right = 0
+offset_bottom = 0
+mouse_filter = 2
+color = Color(0.015, 0.015, 0.03, 1)
+
+[node name="BgImage" type="TextureRect" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Door" type="ColorRect" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -90
+offset_top = -300
+offset_right = 90
+offset_bottom = 120
+mouse_filter = 2
+color = Color(0.1, 0.11, 0.14, 1)
+
+[node name="DoorLight" type="ColorRect" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -2
+offset_top = -300
+offset_right = 2
+offset_bottom = 120
+mouse_filter = 2
+color = Color(0.45, 0.48, 0.55, 0.35)
+
+[node name="Title" type="Label" parent="."]
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = 28
+offset_top = 20
+offset_right = 628
+offset_bottom = 70
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.75, 0.78, 0.85, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 30
+text = "序章 ― 暗闇の目覚め"
+
+[node name="Hint" type="Label" parent="."]
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -360
+offset_top = -28
+offset_right = -16
+offset_bottom = -4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.58, 0.65, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 16
+text = "クリック / タップ / スペースでも進めます"
+horizontal_alignment = 2
+

@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/sniper/gunner.gd" id="1_gunner"]
+[ext_resource type="Script" path="res://scripts/sniper/gunner_art.gd" id="2_art"]
+
+[node name="Gunner" type="Node2D"]
+script = ExtResource("1_gunner")
+
+[node name="Art" type="Node2D" parent="."]
+script = ExtResource("2_art")
+
+[node name="ImageSprite" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, -140)

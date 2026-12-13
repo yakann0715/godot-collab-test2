@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/sniper/background.gd" id="1_bg"]
+[ext_resource type="Script" path="res://scripts/sniper/bg_far_art.gd" id="2_far"]
+[ext_resource type="Script" path="res://scripts/sniper/bg_ground_art.gd" id="3_ground"]
+
+[node name="Background" type="Node2D"]
+script = ExtResource("1_bg")
+
+[node name="Far" type="Node2D" parent="."]
+script = ExtResource("2_far")
+
+[node name="Ground" type="Node2D" parent="."]
+script = ExtResource("3_ground")
+
+[node name="ImageSprite" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(640, 360)

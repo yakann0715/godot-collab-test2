@@ -12,6 +12,11 @@ extends CharacterBody3D
 @export var stamina_unlock := 0.25
 @export var auto_sprint_stick := 0.92
 @export var flashlight_energy := 3.2
+@export var flashlight_range := 20.0
+@export var flashlight_angle := 30.0
+@export var boost_energy := 5.0
+@export var boost_range := 28.0
+@export var boost_angle := 34.0
 @export var flicker_chance := 0.18
 @export var bob_amplitude_y := 0.028
 @export var bob_amplitude_x := 0.014
@@ -26,6 +31,7 @@ var _stamina := 1.0
 var _stamina_lock := false
 var _bob_t := 0.0
 var _light_on := true
+var _boost_t := 0.0
 
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera3D
@@ -50,10 +56,16 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if _boost_t > 0.0:
+		_boost_t = maxf(_boost_t - delta, 0.0)
+		if _boost_t <= 0.0:
+			_spot.spot_range = flashlight_range
+			_spot.spot_angle = flashlight_angle
+	var base_energy := boost_energy if _boost_t > 0.0 else flashlight_energy
 	if _light_on and flicker_target and randf() < flicker_chance:
-		_spot.light_energy = randf_range(0.3, flashlight_energy)
+		_spot.light_energy = randf_range(0.3, base_energy)
 	elif _light_on:
-		_spot.light_energy = lerpf(_spot.light_energy, flashlight_energy, delta * 18.0)
+		_spot.light_energy = lerpf(_spot.light_energy, base_energy, delta * 18.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -120,3 +132,22 @@ func is_light_on() -> bool:
 
 func get_stamina() -> float:
 	return _stamina
+
+
+## 乾電池使用: 一定時間だけ懐中電灯を明るく遠くまで届くようにする（重ね使用は時間リセット）。
+func apply_flashlight_boost(duration: float) -> void:
+	_boost_t = duration
+	_spot.spot_range = boost_range
+	_spot.spot_angle = boost_angle
+	if not _light_on:
+		toggle_flashlight()
+
+
+func get_boost_remaining() -> float:
+	return _boost_t
+
+
+## スタミナドリンク使用: 全回復＋ロック解除。
+func restore_stamina() -> void:
+	_stamina = 1.0
+	_stamina_lock = false

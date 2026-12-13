@@ -16,6 +16,22 @@ signal game_finished(clear: bool)
 @export var touch_look_sensitivity := 0.005
 @export var touch_look_max_delta := 80.0
 @export var stick_zone_ratio := 0.4
+@export var battery_boost_duration := 20.0
+
+## アイテム定義（名前・説明は床アイテム側の @export が正。ここは使用可否とアイコン口）
+const ITEM_DEFS := {
+	"battery": {"usable": true, "icon": "res://assets/images/item_battery.png"},
+	"drink": {"usable": true, "icon": "res://assets/images/item_drink.png"},
+	"memo": {"usable": false, "icon": "res://assets/images/item_memo.png"},
+	"key": {"usable": false, "icon": "res://assets/images/item_key.png"},
+}
+const ITEM_BUTTONS := {
+	"battery": "BatteryButton", "drink": "DrinkButton",
+	"memo1": "Memo1Button", "memo2": "Memo2Button", "memo3": "Memo3Button",
+	"key": "KeyButton",
+}
+const KEY_NAME := "出口の鍵"
+const KEY_DESC := "出口のドアを開ける鍵。持っているだけでよい。"
 
 const MAP: Array[String] = [
 	"###################",
@@ -47,6 +63,12 @@ var _joy_touch := -1
 var _look_touch := -1
 var _look_last := Vector2.ZERO
 var _debug := false
+var _counts := {"battery": 0, "drink": 0}
+var _item_defs := {}  # item_id -> {name, desc}（拾った床アイテムから記録）
+var _memos := {}  # memo_title -> 本文
+var _selected := "battery"
+var _floor_items: Array = []
+var _near_item: Node3D = null
 var _ev_log: Array[String] = []
 
 @onready var _player: CharacterBody3D = $Player
@@ -62,7 +84,9 @@ var _ev_log: Array[String] = []
 @onready var _joystick: Control = $HUD/Joystick
 @onready var _light_btn: Button = $HUD/LightButton
 @onready var _sprint_btn: Button = $HUD/SprintButton
-@onready var _pause_btn: Button = $HUD/PauseButton
+@onready var _menu_btn: Button = $HUD/MenuButton
+@onready var _pickup_btn: Button = $HUD/PickupButton
+@onready var _boost_label: Label = $HUD/BoostLabel
 @onready var _pc_prompt: Label = $HUD/PcPrompt
 @onready var _debug_label: Label = $HUD/DebugLabel
 @onready var _pause_layer: CanvasLayer = $HUD/PauseLayer
@@ -95,7 +119,14 @@ func _ready() -> void:
 	_light_btn.pressed.connect(func() -> void: _player.toggle_flashlight())
 	_sprint_btn.button_down.connect(func() -> void: _player.external_sprint = true)
 	_sprint_btn.button_up.connect(func() -> void: _player.external_sprint = false)
-	_pause_btn.pressed.connect(func() -> void: set_pause(true))
+	_menu_btn.pressed.connect(func() -> void: set_pause(true))
+	_pickup_btn.pressed.connect(_pickup_near_item)
+	_floor_items = $Items.get_children()
+	for item_id in ["battery", "drink", "memo1", "memo2", "memo3", "key"]:
+		var btn: Button = $HUD/PauseLayer.get_node(ITEM_BUTTONS[item_id])
+		btn.pressed.connect(_select_item.bind(item_id))
+	$HUD/PauseLayer/UseButton.pressed.connect(_use_selected_item)
+	_refresh_menu()
 	$HUD/PauseLayer/ResumeButton.pressed.connect(func() -> void: set_pause(false))
 	$HUD/PauseLayer/RestartButton.pressed.connect(func() -> void:
 		get_tree().paused = false
@@ -190,6 +221,9 @@ func _process(delta: float) -> void:
 	if _msg_t > 0.0:
 		_msg_t -= delta
 		_msg.modulate.a = clampf(_msg_t, 0.0, 1.0)
+	_update_near_item()
+	var boost_left: float = _player.get_boost_remaining()
+	_boost_label.text = "ライト強化中 残り%d秒" % ceili(boost_left) if boost_left > 0.0 else ""
 	var st: float = _player.get_stamina()
 	var blocks := ""
 	for i in 5:
@@ -211,6 +245,7 @@ func _collect_key() -> void:
 	if not _chaser_on:
 		_activate_chaser()
 	_audio_se("horror_key")
+	_refresh_menu()
 	show_message("出口の鍵を手に入れた！　出口へ急げ！", 3.5)
 	_update_objective()
 
@@ -234,6 +269,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_P:
 		if not _finished:
 			set_pause(not get_tree().paused)
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+		if not get_tree().paused and not _finished:
+			_pickup_near_item()
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed and not _touch_mode:
@@ -287,7 +326,7 @@ func _log_ev(s: String) -> void:
 
 
 func _is_on_hud_button(pos: Vector2) -> bool:
-	for b in [_sprint_btn, _light_btn, _pause_btn]:
+	for b in [_sprint_btn, _light_btn, _menu_btn, _pickup_btn]:
 		if b != null and b.visible and b.get_global_rect().has_point(pos):
 			return true
 	return false
@@ -298,10 +337,10 @@ func _apply_touch_mode() -> void:
 	_light_btn.visible = _touch_mode
 	_sprint_btn.visible = _touch_mode
 	if _touch_mode:
-		_help.text = "左側タッチ: 移動スティック　右側ドラッグ: 視点　横画面がおすすめ"
+		_help.text = "左: 移動　右ドラッグ: 視点　横画面がおすすめ"
 		_pc_prompt.visible = false
 	else:
-		_help.text = "WASD: 移動　マウス: 視点　Shift: ダッシュ　F: ライト　P: 一時停止"
+		_help.text = "WASD移動 マウス視点 Shiftダッシュ Fライト E拾う"
 
 
 func set_pause(v: bool) -> void:
@@ -309,7 +348,112 @@ func set_pause(v: bool) -> void:
 		_joy_touch = -1
 		_look_touch = -1
 		_joystick.release_touch()
+		_pickup_btn.visible = false
+		_refresh_menu()
 	get_tree().paused = v
 	_pause_layer.visible = v
 	if v:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## 近くの床アイテムを探して「拾う」プロンプトを出し入れする。
+func _update_near_item() -> void:
+	_near_item = null
+	var best := INF
+	for item in _floor_items:
+		if not is_instance_valid(item):
+			continue
+		var d := _h_dist(_player.global_position, item.global_position)
+		if d < item.pickup_distance and d < best:
+			best = d
+			_near_item = item
+	if _near_item != null:
+		_pickup_btn.text = "%sを拾う" % _near_item.display_name
+		_pickup_btn.visible = true
+	else:
+		_pickup_btn.visible = false
+
+
+func _pickup_near_item() -> void:
+	if _near_item == null or not is_instance_valid(_near_item) or _finished:
+		return
+	var item: Node3D = _near_item
+	_near_item = null
+	_pickup_btn.visible = false
+	_floor_items.erase(item)
+	if item.item_id == "memo":
+		_memos[item.memo_title] = item.memo_body
+		_selected = "memo" + item.memo_title.substr(item.memo_title.length() - 1)
+	else:
+		_counts[item.item_id] = int(_counts.get(item.item_id, 0)) + 1
+		_selected = item.item_id
+	_item_defs[item.item_id] = {"name": item.display_name, "desc": item.description}
+	_audio_se("horror_pickup")
+	show_message("%sを拾った" % item.display_name, 2.2)
+	item.queue_free()
+	_refresh_menu()
+
+
+func _select_item(item_id: String) -> void:
+	_selected = item_id
+	_refresh_menu()
+
+
+func _use_selected_item() -> void:
+	if _selected == "battery" and int(_counts["battery"]) > 0:
+		_counts["battery"] = int(_counts["battery"]) - 1
+		_player.apply_flashlight_boost(battery_boost_duration)
+		_audio_se("horror_item_use")
+		show_message("乾電池を使った。ライトが明るくなった！", 2.5)
+	elif _selected == "drink" and int(_counts["drink"]) > 0:
+		_counts["drink"] = int(_counts["drink"]) - 1
+		_player.restore_stamina()
+		_audio_se("horror_item_use")
+		show_message("スタミナドリンクを飲んだ。元気が出た！", 2.5)
+	else:
+		return
+	_refresh_menu()
+
+
+## メニューのアイテム一覧・詳細・目標表示を現在の所持状況に合わせる。
+func _refresh_menu() -> void:
+	var layer := $HUD/PauseLayer
+	var rows := {
+		"battery": "乾電池 ×%d" % int(_counts["battery"]),
+		"drink": "スタミナドリンク ×%d" % int(_counts["drink"]),
+		"memo1": "謎のメモ1" if _memos.has("謎のメモ1") else "謎のメモ1（未取得）",
+		"memo2": "謎のメモ2" if _memos.has("謎のメモ2") else "謎のメモ2（未取得）",
+		"memo3": "謎のメモ3" if _memos.has("謎のメモ3") else "謎のメモ3（未取得）",
+		"key": KEY_NAME if _has_key else KEY_NAME + "（未取得）",
+	}
+	for item_id in rows:
+		var btn: Button = layer.get_node(ITEM_BUTTONS[item_id])
+		btn.text = ("▶ " if item_id == _selected else "") + rows[item_id]
+		var icon_path := str(ITEM_DEFS[item_id.trim_suffix("1").trim_suffix("2").trim_suffix("3")]["icon"]) \
+			if not item_id.begins_with("memo") else str(ITEM_DEFS["memo"]["icon"])
+		if ResourceLoader.exists(icon_path):
+			btn.icon = load(icon_path)
+	var title := ""
+	var body := ""
+	var usable := false
+	if _selected.begins_with("memo"):
+		title = "謎のメモ" + _selected.substr(4)
+		body = str(_memos.get(title, "まだ拾っていない。迷路のどこかに落ちているはずだ。"))
+	elif _selected == "key":
+		title = KEY_NAME
+		body = KEY_DESC if _has_key else "まだ持っていない。迷路の奥で探そう。"
+	else:
+		var def: Dictionary = _item_defs.get(_selected, {})
+		title = str(def.get("name", "乾電池" if _selected == "battery" else "スタミナドリンク"))
+		body = str(def.get("desc", "まだ拾っていない。床に落ちている光る物を探そう。"))
+		usable = int(_counts.get(_selected, 0)) > 0
+	layer.get_node("DetailTitle").text = title
+	layer.get_node("DetailLabel").text = body
+	var use_btn: Button = layer.get_node("UseButton")
+	use_btn.visible = _selected in ["battery", "drink"]
+	use_btn.disabled = not usable
+	use_btn.text = "使う" if usable else "持っていない"
+	var goal := "目標： 出口まで逃げ切れ！" if _has_key else "目標： 出口の鍵を探そう"
+	var controls := "操作： 左スティック移動／右ドラッグ視点／ダッシュ・ライトボタン／近づいて「拾う」" \
+		if _touch_mode else "操作： WASD移動／マウス視点／Shiftダッシュ／Fライト／E拾う／Pメニュー"
+	layer.get_node("ObjectiveHelp").text = goal + "\n" + controls

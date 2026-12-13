@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/horror/horror_world.gd" id="world_gd"]
 [ext_resource type="PackedScene" path="res://scenes/horror/wall_block.tscn" id="wall"]
@@ -9,6 +9,9 @@
 [ext_resource type="PackedScene" path="res://scenes/horror/key_item.tscn" id="key"]
 [ext_resource type="PackedScene" path="res://scenes/horror/exit_door.tscn" id="exit"]
 [ext_resource type="PackedScene" path="res://scenes/horror/horror_hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://scenes/horror/item_battery.tscn" id="item_battery"]
+[ext_resource type="PackedScene" path="res://scenes/horror/item_drink.tscn" id="item_drink"]
+[ext_resource type="PackedScene" path="res://scenes/horror/item_memo.tscn" id="item_memo"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -667,6 +670,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 0, 18.0)
 [node name="ExitSpawn" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 0, 18.0)
 
+[node name="Battery1Spawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 0, -18.0)
+
+[node name="Battery2Spawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 0, -6.0)
+
+[node name="Battery3Spawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 0, 12.0)
+
+[node name="Drink1Spawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 0, -6.0)
+
+[node name="Drink2Spawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 0, 12.0)
+
+[node name="Memo1Spawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, -12.0)
+
+[node name="Memo2Spawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 0, 6.0)
+
+[node name="Memo3Spawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, 12.0)
+
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -24.0, 0, -18.0)
 
@@ -678,5 +705,37 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 1, 18.0)
 
 [node name="ExitDoor" parent="." instance=ExtResource("exit")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 0, 18.0)
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="Battery1" parent="Items" instance=ExtResource("item_battery")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 0.35, -18.0)
+
+[node name="Battery2" parent="Items" instance=ExtResource("item_battery")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 0.35, -6.0)
+
+[node name="Battery3" parent="Items" instance=ExtResource("item_battery")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 0.35, 12.0)
+
+[node name="Drink1" parent="Items" instance=ExtResource("item_drink")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 0.35, -6.0)
+
+[node name="Drink2" parent="Items" instance=ExtResource("item_drink")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 0.35, 12.0)
+
+[node name="Memo1" parent="Items" instance=ExtResource("item_memo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0.35, -12.0)
+memo_title = "謎のメモ1"
+memo_body = "放課後の校舎は、電気を消すと別の場所になる。\n――先生はそう言って笑った。\nでも、あの音は笑い声じゃなかった。"
+
+[node name="Memo2" parent="Items" instance=ExtResource("item_memo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 0.35, 6.0)
+memo_title = "謎のメモ2"
+memo_body = "鍵は一番奥の教室。出口は反対側。\n逃げるなら、まず鍵。\n近道はない。廊下はまっすぐじゃない。"
+
+[node name="Memo3" parent="Items" instance=ExtResource("item_memo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0.35, 12.0)
+memo_title = "謎のメモ3"
+memo_body = "赤い目が見えたら、走れ。\n息が続く限り走れ。\n止まって振り返るな。――先に逃げた誰かより"
 
 [node name="HUD" parent="." instance=ExtResource("hud")]

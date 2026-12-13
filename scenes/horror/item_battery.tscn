@@ -1,0 +1,51 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/horror/floor_item.gd" id="item_gd"]
+[ext_resource type="FontFile" path="res://assets/fonts/MPLUS1p-Regular.ttf" id="font"]
+
+[sub_resource type="CylinderMesh" id="body_mesh"]
+top_radius = 0.14
+bottom_radius = 0.14
+height = 0.42
+
+[sub_resource type="StandardMaterial3D" id="body_mat"]
+albedo_color = Color(0.55, 0.9, 0.25, 1)
+emission_enabled = true
+emission = Color(0.45, 0.95, 0.2, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="SphereShape3D" id="pick_shape"]
+radius = 0.5
+
+[node name="ItemBattery" type="Node3D"]
+script = ExtResource("item_gd")
+item_id = "battery"
+display_name = "乾電池"
+description = "懐中電灯用の乾電池。使うと20秒間、ライトが明るく遠くまで届くようになる。"
+model_path = "res://assets/models/item_battery.glb"
+icon_path = "res://assets/images/item_battery.png"
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+material_override = SubResource("body_mat")
+mesh = SubResource("body_mesh")
+
+[node name="Lamp" type="OmniLight3D" parent="Visual"]
+light_color = Color(0.6, 1, 0.35, 1)
+light_energy = 1.0
+omni_range = 3.5
+
+[node name="NameLabel" type="Label3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+billboard = 1
+pixel_size = 0.0022
+font = ExtResource("font")
+font_size = 64
+modulate = Color(0.8, 1, 0.6, 1)
+text = "乾電池"
+
+[node name="PickupArea" type="Area3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="PickupArea"]
+shape = SubResource("pick_shape")

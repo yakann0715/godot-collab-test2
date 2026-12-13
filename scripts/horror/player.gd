@@ -39,7 +39,7 @@ var _boost_t := 0.0
 
 
 func _ready() -> void:
-	floor_snap_length = 0.3
+	floor_snap_length = 0.5  # 階段の下りでも床から離れないように
 
 
 func _input(event: InputEvent) -> void:

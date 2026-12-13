@@ -19,11 +19,13 @@ extends Node3D
 @export var model_scale := 1.0
 
 var _t := 0.0
+var _base_y := 0.0  # 配置された高さ（2階のアイテムでも沈まないように）
 
 @onready var _visual: Node3D = $Visual
 
 
 func _ready() -> void:
+	_base_y = position.y
 	if not model_path.is_empty() and ResourceLoader.exists(model_path):
 		var model := (load(model_path) as PackedScene).instantiate() as Node3D
 		model.scale = Vector3.ONE * model_scale
@@ -34,4 +36,4 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	rotate_y(delta * spin_speed)
-	position.y = bob_height + sin(_t * bob_speed) * bob_amplitude
+	position.y = _base_y + sin(_t * bob_speed) * bob_amplitude

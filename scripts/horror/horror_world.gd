@@ -17,6 +17,9 @@ signal game_finished(clear: bool)
 @export var touch_look_max_delta := 80.0
 @export var stick_zone_ratio := 0.4
 @export var battery_boost_duration := 20.0
+@export var floor_height := 3.6  # 2階の床の高さ（1階は0）
+@export var stair_bottom_cell := Vector2i(1, 13)  # 1階 階段の下
+@export var stair_top_cell := Vector2i(4, 13)  # 2階 階段の上（踊り場）
 
 ## デバッグ用 明るさ切替（メニューのトグル）。通常値はシーンの Environment と一致させる。
 @export_group("デバッグ明るさ")
@@ -56,7 +59,27 @@ const MAP: Array[String] = [
 	"#.#.##########..#.#",
 	"#.#..........#..#.#",
 	"#.####.#####.#.##.#",
-	"#K...#.....C....E.#",
+	"#....#.....C....E.#",
+	"###################",
+]
+
+## 2階の迷路マップ。壁配置はシーン側（Maze2/Walls2）と一致させること。
+## (1..3,13) は階段の吹き抜け、(4,13) は踊り場、K は鍵の位置。
+const MAP2: Array[String] = [
+	"###################",
+	"#....#......#....K#",
+	"#.##.#.####.#.###.#",
+	"#..#...#....#...#.#",
+	"#.####.#.######.#.#",
+	"#......#......#...#",
+	"#.##########.####.#",
+	"#....#.......#....#",
+	"####.#.#####.#.##.#",
+	"#....#.....#.#....#",
+	"#.########.#.####.#",
+	"#......#...#......#",
+	"###....#.#####.##.#",
+	"####T..........#..#",
 	"###################",
 ]
 
@@ -82,6 +105,7 @@ var _selected := "battery"
 var _floor_items: Array = []
 var _near_item: Node3D = null
 var _ev_log: Array[String] = []
+var _astar: AStar3D
 
 @onready var _player: CharacterBody3D = $Player
 @onready var _chaser: CharacterBody3D = $Chaser
@@ -105,9 +129,72 @@ var _ev_log: Array[String] = []
 @onready var _world_environment: WorldEnvironment = $WorldEnvironment
 
 
-func cell_to_world(cx: int, cz: int) -> Vector3:
-	return Vector3((float(cx) - cols / 2.0 + 0.5) * cell_size, 0.0,
+func cell_to_world(cx: int, cz: int, floor_idx: int = 0) -> Vector3:
+	return Vector3((float(cx) - cols / 2.0 + 0.5) * cell_size,
+		floor_height * float(floor_idx),
 		(float(cz) - rows / 2.0 + 0.5) * cell_size)
+
+
+## 位置がどちらの階か（0=1階, 1=2階）。階段の途中は高さの半分で分ける。
+func floor_of(pos: Vector3) -> int:
+	return 1 if pos.y > floor_height * 0.5 else 0
+
+
+## 階段の吹き抜け範囲（上り下りの途中）かどうか。
+func is_in_stair_zone(pos: Vector3) -> bool:
+	var b := cell_to_world(stair_bottom_cell.x, stair_bottom_cell.y)
+	var top := cell_to_world(stair_top_cell.x, stair_top_cell.y)
+	return pos.x > b.x - cell_size * 0.5 and pos.x < top.x + cell_size * 0.5 \
+		and absf(pos.z - b.z) < cell_size * 0.5 \
+		and pos.y > 0.3 and pos.y < floor_height - 0.3
+
+
+func _node_id(floor_idx: int, cx: int, cz: int) -> int:
+	return floor_idx * 1000 + cz * cols + cx
+
+
+## 2フロア分の経路探索グラフを作る。階段は1階の下セルと2階の踊り場セルを結ぶ。
+func _build_astar() -> void:
+	_astar = AStar3D.new()
+	var maps := [MAP, MAP2]
+	for f in 2:
+		for cz in rows:
+			for cx in cols:
+				if maps[f][cz][cx] == "#":
+					continue
+				# 階段のスロープ／吹き抜けにかかるセルはノードにしない
+				if f == 0 and cz == stair_bottom_cell.y and cx > stair_bottom_cell.x and cx <= stair_top_cell.x:
+					continue
+				if f == 1 and cz == stair_top_cell.y and cx >= stair_bottom_cell.x and cx < stair_top_cell.x:
+					continue
+				_astar.add_point(_node_id(f, cx, cz), cell_to_world(cx, cz, f))
+	for f in 2:
+		for cz in rows:
+			for cx in cols:
+				var id := _node_id(f, cx, cz)
+				if not _astar.has_point(id):
+					continue
+				for d in [Vector2i(1, 0), Vector2i(0, 1)]:
+					var n: Vector2i = Vector2i(cx, cz) + d
+					if n.x < cols and n.y < rows and _astar.has_point(_node_id(f, n.x, n.y)):
+						_astar.connect_points(id, _node_id(f, n.x, n.y))
+	_astar.connect_points(
+		_node_id(0, stair_bottom_cell.x, stair_bottom_cell.y),
+		_node_id(1, stair_top_cell.x, stair_top_cell.y))
+
+
+## from から to への経路（ワールド座標のウェイポイント列）。階をまたいでもよい。
+func find_path(from_pos: Vector3, to_pos: Vector3) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	if _astar == null:
+		return result
+	var from_id := _astar.get_closest_point(from_pos)
+	var to_id := _astar.get_closest_point(to_pos)
+	if from_id < 0 or to_id < 0:
+		return result
+	for id in _astar.get_id_path(from_id, to_id):
+		result.append(_astar.get_point_position(id))
+	return result
 
 
 func world_to_cell(p: Vector3) -> Vector2i:
@@ -117,22 +204,21 @@ func world_to_cell(p: Vector3) -> Vector2i:
 
 
 func _ready() -> void:
+	# ワールド本体はメニュー操作（Pキー等）のため常時処理だが、ゲーム内の物は
+	# 一時停止可能にしておく。これをしないと子が ALWAYS を継承してしまい、
+	# メニューを開いても追跡者やタイマーが動き続ける（過去の不具合）。
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	for child_name in ["Maze", "Maze2", "Player", "Chaser", "KeyItem", "ExitDoor", "Items", "HUD"]:
+		var child := get_node_or_null(child_name)
+		if child != null:
+			child.process_mode = Node.PROCESS_MODE_PAUSABLE
 	# 明るさ切替で書き換えるため、シーン共有のリソースを複製して持つ
 	# （最初から＝リロードでは通常の暗さに戻る）
 	_environment = _world_environment.environment.duplicate()
 	_world_environment.environment = _environment
 	_apply_debug_brightness()
-	var astar := AStarGrid2D.new()
-	astar.region = Rect2i(0, 0, cols, rows)
-	astar.cell_size = Vector2(1, 1)
-	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
-	astar.update()
-	for cz in rows:
-		for cx in cols:
-			if MAP[cz][cx] == "#":
-				astar.set_point_solid(Vector2i(cx, cz), true)
-	_chaser.setup(self, astar, _player)
+	_build_astar()
+	_chaser.setup(self, _player)
 	_chaser.caught.connect(func() -> void: _finish(false))
 	_light_btn.pressed.connect(func() -> void: _player.toggle_flashlight())
 	_sprint_btn.button_down.connect(func() -> void: _player.external_sprint = true)
@@ -169,7 +255,7 @@ func _ready() -> void:
 	_touch_mode = DisplayServer.is_touchscreen_available()
 	_apply_touch_mode()
 	_update_objective()
-	show_message("出口の鍵を探そう", 3.5)
+	show_message("階段を上がって、2階で出口の鍵を探そう", 3.5)
 	_audio_bgm("bgm_horror")
 
 
@@ -190,7 +276,7 @@ func _audio_se(slot: String) -> void:
 
 
 func _update_objective() -> void:
-	_objective.text = "目標： 出口まで逃げ切れ！" if _has_key else "目標： 出口の鍵を探そう"
+	_objective.text = "目標： 1階の出口まで逃げ切れ！" if _has_key else "目標： 2階で鍵を見つけて、1階の出口から脱出しよう"
 
 
 func show_message(text: String, dur: float) -> void:
@@ -220,10 +306,12 @@ func _process(delta: float) -> void:
 		_activate_chaser()
 		show_message("……何か、近づいてくる！", 3.0)
 	if _key_node != null and is_instance_valid(_key_node):
-		if _h_dist(_player.global_position, _key_node.global_position) < _key_node.pickup_distance:
+		if _h_dist(_player.global_position, _key_node.global_position) < _key_node.pickup_distance \
+				and absf(_player.global_position.y - _key_node.global_position.y) < 1.6:
 			_collect_key()
 	_exit_warn = maxf(_exit_warn - delta, 0.0)
-	if _h_dist(_player.global_position, _exit.global_position) < _exit.clear_distance:
+	if _h_dist(_player.global_position, _exit.global_position) < _exit.clear_distance \
+			and absf(_player.global_position.y - _exit.global_position.y) < 1.6:
 		if _has_key:
 			_finish(true)
 			return
@@ -231,7 +319,7 @@ func _process(delta: float) -> void:
 			show_message("出口の鍵が必要だ", 1.6)
 			_exit_warn = exit_warn_interval
 	if _chaser_on:
-		var d := _h_dist(_player.global_position, _chaser.global_position)
+		var d := _player.global_position.distance_to(_chaser.global_position)
 		_danger.color.a = clampf(1.0 - d / danger_range, 0.0, 1.0) * danger_max_alpha
 		_player.flicker_target = d < flicker_distance
 		var a := _audio()
@@ -271,7 +359,7 @@ func _collect_key() -> void:
 		_activate_chaser()
 	_audio_se("horror_key")
 	_refresh_menu()
-	show_message("出口の鍵を手に入れた！　出口へ急げ！", 3.5)
+	show_message("出口の鍵を手に入れた！　1階の出口へ急げ！", 3.5)
 	_update_objective()
 
 
@@ -407,6 +495,14 @@ func set_pause(v: bool) -> void:
 	_pause_layer.visible = v
 	if v:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		# 心臓音ループと画面揺れも止める（再開時に _process が鳴らし直す）
+		var a := _audio()
+		if a != null and a.has_method("stop_loop_se"):
+			a.stop_loop_se("horror_heartbeat")
+		var cam := get_viewport().get_camera_3d()
+		if cam != null:
+			cam.h_offset = 0.0
+			cam.v_offset = 0.0
 
 
 ## 近くの床アイテムを探して「拾う」プロンプトを出し入れする。
@@ -417,7 +513,8 @@ func _update_near_item() -> void:
 		if not is_instance_valid(item):
 			continue
 		var d := _h_dist(_player.global_position, item.global_position)
-		if d < item.pickup_distance and d < best:
+		if d < item.pickup_distance and d < best \
+				and absf(_player.global_position.y - item.global_position.y) < 1.6:
 			best = d
 			_near_item = item
 	if _near_item != null:
@@ -495,7 +592,7 @@ func _refresh_menu() -> void:
 		body = str(_memos.get(title, "まだ拾っていない。迷路のどこかに落ちているはずだ。"))
 	elif _selected == "key":
 		title = KEY_NAME
-		body = KEY_DESC if _has_key else "まだ持っていない。迷路の奥で探そう。"
+		body = KEY_DESC if _has_key else "まだ持っていない。2階の奥で探そう。"
 	else:
 		var def: Dictionary = _item_defs.get(_selected, {})
 		title = str(def.get("name", "乾電池" if _selected == "battery" else "スタミナドリンク"))
@@ -507,7 +604,7 @@ func _refresh_menu() -> void:
 	use_btn.visible = _selected in ["battery", "drink"]
 	use_btn.disabled = not usable
 	use_btn.text = "使う" if usable else "持っていない"
-	var goal := "目標： 出口まで逃げ切れ！" if _has_key else "目標： 出口の鍵を探そう"
+	var goal := "目標： 1階の出口まで逃げ切れ！" if _has_key else "目標： 2階で鍵を見つけて、1階の出口から脱出しよう"
 	var controls := "操作： 左スティック移動／右ドラッグ視点／ダッシュ・ライトボタン／近づいて「拾う」" \
 		if _touch_mode else "操作： WASD移動／マウス視点／Shiftダッシュ／Fライト／E拾う／Pメニュー"
 	layer.get_node("ObjectiveHelp").text = goal + "\n" + controls

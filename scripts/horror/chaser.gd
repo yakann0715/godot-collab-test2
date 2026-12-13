@@ -22,8 +22,7 @@ var active := false
 
 var _world: Node
 var _target: Node3D
-var _astar: AStarGrid2D
-var _path: Array[Vector2i] = []
+var _path: Array[Vector3] = []
 var _repath := 0.0
 var _caught_sent := false
 var _t := 0.0
@@ -35,14 +34,13 @@ var _model: Node3D
 @onready var _model_slot: Node3D = $ModelSlot
 
 
-func setup(world: Node, astar: AStarGrid2D, target: Node3D) -> void:
+func setup(world: Node, target: Node3D) -> void:
 	_world = world
-	_astar = astar
 	_target = target
 
 
 func _ready() -> void:
-	floor_snap_length = 0.3
+	floor_snap_length = 0.5
 	if ResourceLoader.exists(model_path):
 		_model = (load(model_path) as PackedScene).instantiate()
 		_model.scale = Vector3.ONE * model_scale
@@ -62,13 +60,13 @@ func _physics_process(delta: float) -> void:
 		_repath = repath_interval
 		_recompute_path()
 	var goal := _target.global_position
-	if not _path.is_empty():
-		var wp: Vector3 = _world.cell_to_world(_path[0].x, _path[0].y)
-		wp.y = global_position.y
+	while not _path.is_empty():
+		var wp: Vector3 = _path[0]
 		if Vector2(wp.x - global_position.x, wp.z - global_position.z).length() < waypoint_reach:
 			_path.pop_front()
 		else:
 			goal = wp
+			break
 	var to_goal := Vector2(goal.x - global_position.x, goal.z - global_position.z)
 	var dir := Vector3.ZERO
 	if to_goal.length() > 0.05:
@@ -83,8 +81,7 @@ func _physics_process(delta: float) -> void:
 	if Vector2(velocity.x, velocity.z).length() > 0.2:
 		var look := global_position + Vector3(velocity.x, 0, velocity.z)
 		look_at(Vector3(look.x, global_position.y, look.z), Vector3.UP)
-	var dist := Vector2(_target.global_position.x - global_position.x,
-		_target.global_position.z - global_position.z).length()
+	var dist := _target.global_position.distance_to(global_position)
 	if dist < catch_distance and not _caught_sent:
 		_caught_sent = true
 		active = false
@@ -111,9 +108,10 @@ func _process(delta: float) -> void:
 
 
 func _recompute_path() -> void:
-	var from_cell: Vector2i = _world.world_to_cell(global_position)
-	var to_cell: Vector2i = _world.world_to_cell(_target.global_position)
-	var ids := _astar.get_id_path(from_cell, to_cell)
-	_path.clear()
-	for i in range(1, ids.size()):
-		_path.append(Vector2i(roundi(ids[i].x), roundi(ids[i].y)))
+	# 階段の途中では再計算しない（最寄りノードが上下どちらにも寄って往復するため）。
+	# 今の経路のまま渡り切ってから、反対側で再計算する。
+	if not _path.is_empty() and _world.is_in_stair_zone(global_position):
+		return
+	_path = _world.find_path(global_position, _target.global_position)
+	if not _path.is_empty():
+		_path.pop_front()  # 先頭は自分の最寄りセル。残すと後戻りして往復する

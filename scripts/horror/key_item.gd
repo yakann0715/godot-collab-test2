@@ -8,9 +8,14 @@ extends Node3D
 @export var pickup_distance := 1.5
 
 var _t := 0.0
+var _base_y := 0.0  # 配置された高さ（2階に置いても沈まないように）
+
+
+func _ready() -> void:
+	_base_y = position.y
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	rotate_y(delta * spin_speed)
-	position.y = bob_height + sin(_t * bob_speed) * bob_amplitude
+	position.y = _base_y + sin(_t * bob_speed) * bob_amplitude

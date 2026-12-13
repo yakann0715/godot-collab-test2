@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vampire/enemy.gd" id="1_v657j"]
+[ext_resource type="Script" path="res://scripts/vampire/enemy_art.gd" id="2_ikwou"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_nx4kj"]
+radius = 27.0
+
+[node name="EnemyGhost" type="Node2D" unique_id=1354020334]
+script = ExtResource("1_v657j")
+kind = 1
+max_hp = 1
+base_speed = 128.0
+dmg = 6
+radius = 27.0
+image_path = "res://assets/images/vampire_enemy_ghost.png"
+image_height = 84.0
+image_offset = Vector2(0, -42)
+
+[node name="Art" type="Node2D" parent="." unique_id=606766679]
+script = ExtResource("2_ikwou")
+
+[node name="ImageSlot" type="Sprite2D" parent="." unique_id=1320672964]
+visible = false
+
+[node name="HitArea" type="Area2D" parent="." unique_id=1691664333]
+monitoring = false
+monitorable = false
+
+[node name="Collision" type="CollisionShape2D" parent="HitArea" unique_id=1743407249]
+position = Vector2(0, -40)
+shape = SubResource("CircleShape2D_nx4kj")

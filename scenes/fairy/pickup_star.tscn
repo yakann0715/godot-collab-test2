@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/fairy/pickup.gd" id="1_pickup"]
+[ext_resource type="Script" path="res://scripts/fairy/pickup_art.gd" id="2_art"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_star"]
+radius = 16.0
+
+[node name="PickupStar" type="Area2D"]
+script = ExtResource("1_pickup")
+is_flower = false
+
+[node name="Art" type="Node2D" parent="."]
+script = ExtResource("2_art")
+kind = 0
+main_color = Color(1, 0.86, 0.3, 1)
+glow_color = Color(1, 0.9, 0.4, 0.3)
+center_color = Color(1, 0.97, 0.75, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_star")

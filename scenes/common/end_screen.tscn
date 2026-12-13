@@ -1,0 +1,81 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/common/end_screen.gd" id="end_gd"]
+[ext_resource type="FontFile" path="res://assets/fonts/MPLUS1p-Regular.ttf" id="font"]
+
+[node name="EndScreen" type="CanvasLayer"]
+layer = 50
+script = ExtResource("end_gd")
+
+[node name="Bg" type="ColorRect" parent="."]
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 0
+offset_top = 0
+offset_right = 0
+offset_bottom = 0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.88)
+
+[node name="Title" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300
+offset_top = -150
+offset_right = 300
+offset_bottom = -70
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6, 1, 0.75, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 56
+text = "脱出成功！"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400
+offset_top = -50
+offset_right = 400
+offset_bottom = 60
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 26
+text = ""
+horizontal_alignment = 1
+
+[node name="RetryButton" type="Button" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240
+offset_top = 110
+offset_right = -20
+offset_bottom = 166
+focus_mode = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 26
+text = "もう一度遊ぶ"
+
+[node name="MenuButton" type="Button" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 20
+offset_top = 110
+offset_right = 240
+offset_bottom = 166
+focus_mode = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 26
+text = "メニューに戻る"
+

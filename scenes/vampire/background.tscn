@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vampire/background.gd" id="1_la2i4"]
+[ext_resource type="Script" path="res://scripts/vampire/bg_sky_art.gd" id="2_wu2tq"]
+[ext_resource type="Script" path="res://scripts/vampire/bg_moon_art.gd" id="3_0x0t7"]
+[ext_resource type="Script" path="res://scripts/vampire/bg_mansion_art.gd" id="4_re61e"]
+[ext_resource type="Script" path="res://scripts/vampire/bg_fence_art.gd" id="5_dea2y"]
+[ext_resource type="Script" path="res://scripts/vampire/bg_floor_art.gd" id="6_87aiq"]
+[ext_resource type="Script" path="res://scripts/vampire/bg_candle_art.gd" id="7_0ticm"]
+
+[node name="Background" type="Node2D" unique_id=554455792]
+script = ExtResource("1_la2i4")
+
+[node name="Parts" type="Node2D" parent="." unique_id=1732278849]
+
+[node name="Sky" type="Node2D" parent="Parts" unique_id=488489581]
+script = ExtResource("2_wu2tq")
+
+[node name="Moon" type="Node2D" parent="Parts" unique_id=1503829636]
+position = Vector2(1058, 128)
+script = ExtResource("3_0x0t7")
+
+[node name="Mansion" type="Node2D" parent="Parts" unique_id=1758232345]
+script = ExtResource("4_re61e")
+
+[node name="Fence" type="Node2D" parent="Parts" unique_id=987095398]
+script = ExtResource("5_dea2y")
+
+[node name="Floor" type="Node2D" parent="Parts" unique_id=1831586072]
+script = ExtResource("6_87aiq")
+
+[node name="CandleLeft" type="Node2D" parent="Parts" unique_id=2009753006]
+position = Vector2(70, 322)
+script = ExtResource("7_0ticm")
+
+[node name="CandleRight" type="Node2D" parent="Parts" unique_id=2056648004]
+position = Vector2(1210, 322)
+script = ExtResource("7_0ticm")
+
+[node name="ImageSlot" type="Sprite2D" parent="." unique_id=1876617721]
+visible = false

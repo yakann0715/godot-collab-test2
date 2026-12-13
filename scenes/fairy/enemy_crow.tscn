@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/fairy/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/fairy/enemy_art.gd" id="2_art"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_crow"]
+radius = 30.0
+
+[node name="EnemyCrow" type="Area2D"]
+script = ExtResource("1_enemy")
+extra_speed = 90.0
+image_path = "res://assets/images/fairy_enemy_crow.png"
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Art" type="Node2D" parent="Visual"]
+script = ExtResource("2_art")
+kind = 0
+body_color = Color(0.13, 0.13, 0.2, 1)
+accent_color = Color(1, 0.7, 0.2, 1)
+eye_color = Color(1, 0.25, 0.2, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="Visual"]
+visible = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_crow")

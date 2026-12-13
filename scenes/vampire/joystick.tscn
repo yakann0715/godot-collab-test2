@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vampire/joystick_art.gd" id="1_aextf"]
+
+[node name="Joystick" type="Node2D" unique_id=710057903]
+position = Vector2(120, 590)
+script = ExtResource("1_aextf")

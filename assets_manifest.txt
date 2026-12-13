@@ -1,6 +1,17 @@
 # 必要素材リスト（1行 = 1素材）: ファイル名, 幅, 高さ, カテゴリ色のキー
-# このリストがリソース担当の TODO であり、ダミー生成の入力でもある。
-# 例:
-# bg_room.png, 1920, 1080, bg
-# chara_a_smile.png, 800, 1200, chara_a
-# chara_b_normal.png, 800, 1200, chara_b
+# スロットの正本は docs/project/SLOTS.md。実素材が無い間はダミーノード表示で動く。
+horror_intro_background.png, 1280, 720, bg
+sniper_background.png, 1280, 720, bg
+sniper_gunner.png, 400, 600, chara
+sniper_enemy.png, 300, 440, enemy
+fairy_background.png, 1280, 720, bg
+fairy_heroine.png, 240, 240, chara
+fairy_enemy_crow.png, 160, 160, enemy
+fairy_enemy_bat.png, 160, 160, enemy
+fairy_enemy_cloud.png, 220, 220, enemy
+fairy_enemy_bee.png, 140, 140, enemy
+vampire_background.png, 1280, 720, bg
+vampire_heroine.png, 240, 320, chara
+vampire_enemy_hunter.png, 200, 260, enemy
+vampire_enemy_ghost.png, 180, 240, enemy
+vampire_enemy_knight.png, 280, 360, enemy

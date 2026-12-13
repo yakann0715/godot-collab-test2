@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vampire/heroine.gd" id="1_m64uf"]
+[ext_resource type="Script" path="res://scripts/vampire/heroine_art.gd" id="2_f6vfd"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_kpnfm"]
+radius = 26.0
+
+[node name="Heroine" type="Node2D" unique_id=1587950704]
+script = ExtResource("1_m64uf")
+
+[node name="Art" type="Node2D" parent="." unique_id=1903444444]
+script = ExtResource("2_f6vfd")
+
+[node name="ImageSlot" type="Sprite2D" parent="." unique_id=1572509725]
+visible = false
+
+[node name="HitArea" type="Area2D" parent="." unique_id=1947274226]
+monitoring = false
+monitorable = false
+
+[node name="Collision" type="CollisionShape2D" parent="HitArea" unique_id=1220061317]
+position = Vector2(0, -46)
+shape = SubResource("CircleShape2D_kpnfm")

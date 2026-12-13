@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vampire/enemy.gd" id="1_aokjn"]
+[ext_resource type="Script" path="res://scripts/vampire/enemy_art.gd" id="2_kfuok"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_j1jeb"]
+radius = 30.0
+
+[node name="EnemyHunter" type="Node2D" unique_id=1326109912]
+script = ExtResource("1_aokjn")
+
+[node name="Art" type="Node2D" parent="." unique_id=1343048914]
+script = ExtResource("2_kfuok")
+
+[node name="ImageSlot" type="Sprite2D" parent="." unique_id=1320643159]
+visible = false
+
+[node name="HitArea" type="Area2D" parent="." unique_id=2085405138]
+monitoring = false
+monitorable = false
+
+[node name="Collision" type="CollisionShape2D" parent="HitArea" unique_id=1140934769]
+position = Vector2(0, -40)
+shape = SubResource("CircleShape2D_j1jeb")

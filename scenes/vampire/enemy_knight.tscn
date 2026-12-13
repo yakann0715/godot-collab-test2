@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vampire/enemy.gd" id="1_baj4h"]
+[ext_resource type="Script" path="res://scripts/vampire/enemy_art.gd" id="2_kugyt"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_h3v7k"]
+radius = 34.0
+
+[node name="EnemyKnight" type="Node2D" unique_id=719701006]
+scale = Vector2(1.3, 1.3)
+script = ExtResource("1_baj4h")
+kind = 2
+max_hp = 5
+base_speed = 56.0
+dmg = 14
+radius = 44.0
+image_path = "res://assets/images/vampire_enemy_knight.png"
+image_height = 140.0
+image_offset = Vector2(0, -70)
+
+[node name="Art" type="Node2D" parent="." unique_id=1731207571]
+script = ExtResource("2_kugyt")
+
+[node name="ImageSlot" type="Sprite2D" parent="." unique_id=1712061337]
+visible = false
+
+[node name="HitArea" type="Area2D" parent="." unique_id=1333033194]
+monitoring = false
+monitorable = false
+
+[node name="Collision" type="CollisionShape2D" parent="HitArea" unique_id=2028208304]
+position = Vector2(0, -40)
+shape = SubResource("CircleShape2D_h3v7k")

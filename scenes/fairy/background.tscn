@@ -1,0 +1,46 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/fairy/background.gd" id="1_bg"]
+[ext_resource type="Script" path="res://scripts/fairy/sky_art.gd" id="2_sky"]
+[ext_resource type="Script" path="res://scripts/fairy/cloud_layer_art.gd" id="3_cloud"]
+[ext_resource type="Script" path="res://scripts/fairy/sparkle_art.gd" id="4_sparkle"]
+[ext_resource type="Script" path="res://scripts/fairy/forest_art.gd" id="5_forest"]
+[ext_resource type="Script" path="res://scripts/fairy/flower_field_art.gd" id="6_flower"]
+
+[node name="Background" type="Node2D"]
+script = ExtResource("1_bg")
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Sky" type="Node2D" parent="Layers"]
+script = ExtResource("2_sky")
+
+[node name="FarClouds" type="Node2D" parent="Layers"]
+script = ExtResource("3_cloud")
+
+[node name="NearClouds" type="Node2D" parent="Layers"]
+script = ExtResource("3_cloud")
+cloud_count = 5
+spacing = 330.0
+start_offset = 190.0
+parallax = 0.6
+wrap_width = 1700.0
+wrap_margin = 220.0
+base_y = 150.0
+y_step = 120.0
+y_index_offset = 1
+cloud_scale = 1.15
+cloud_color = Color(1, 1, 1, 0.85)
+
+[node name="Sparkles" type="Node2D" parent="Layers"]
+script = ExtResource("4_sparkle")
+
+[node name="Forest" type="Node2D" parent="Layers"]
+script = ExtResource("5_forest")
+
+[node name="FlowerField" type="Node2D" parent="Layers"]
+script = ExtResource("6_flower")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(640, 360)

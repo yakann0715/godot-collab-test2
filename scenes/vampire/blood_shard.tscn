@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vampire/blood_shard.gd" id="1_fxswc"]
+[ext_resource type="Script" path="res://scripts/vampire/blood_shard_art.gd" id="2_hgo7e"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_f1u3m"]
+radius = 12.0
+
+[node name="BloodShard" type="Node2D" unique_id=1814543207]
+script = ExtResource("1_fxswc")
+
+[node name="Art" type="Node2D" parent="." unique_id=1166326585]
+script = ExtResource("2_hgo7e")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=1029324714]
+monitoring = false
+monitorable = false
+
+[node name="Collision" type="CollisionShape2D" parent="HitArea" unique_id=957008892]
+shape = SubResource("CircleShape2D_f1u3m")

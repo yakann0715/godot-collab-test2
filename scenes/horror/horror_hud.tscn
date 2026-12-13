@@ -1,0 +1,278 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/horror/touch_joystick.gd" id="joy_gd"]
+[ext_resource type="Script" path="res://scripts/horror/sens_slider.gd" id="sens_gd"]
+[ext_resource type="FontFile" path="res://assets/fonts/MPLUS1p-Regular.ttf" id="font"]
+
+[node name="HUD" type="CanvasLayer"]
+
+[node name="Danger" type="ColorRect" parent="."]
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 0
+offset_top = 0
+offset_right = 0
+offset_bottom = 0
+mouse_filter = 2
+color = Color(0.6, 0, 0, 0)
+
+[node name="Crosshair" type="ColorRect" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -3
+offset_top = -3
+offset_right = 3
+offset_bottom = 3
+mouse_filter = 2
+color = Color(1, 1, 1, 0.85)
+
+[node name="ObjectiveLabel" type="Label" parent="."]
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = 18
+offset_top = 12
+offset_right = 618
+offset_bottom = 44
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.93, 0.85, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 22
+text = "目標： 出口の鍵を探そう"
+
+[node name="MessageLabel" type="Label" parent="."]
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 0
+offset_left = 0
+offset_top = 64
+offset_right = 0
+offset_bottom = 110
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.78, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 30
+text = ""
+horizontal_alignment = 1
+
+[node name="StaminaLabel" type="Label" parent="."]
+anchor_left = 0
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 0
+offset_top = -70
+offset_right = 0
+offset_bottom = -46
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 18
+text = "スタミナ ●●●●●"
+horizontal_alignment = 1
+
+[node name="HelpLabel" type="Label" parent="."]
+anchor_left = 0
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 0
+offset_top = -36
+offset_right = 0
+offset_bottom = -12
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6, 0.63, 0.7, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 15
+text = "WASD: 移動　マウス: 視点　Shift: ダッシュ　F: ライト　P: 一時停止"
+horizontal_alignment = 1
+
+[node name="LightButton" type="Button" parent="."]
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -214
+offset_top = -96
+offset_right = -24
+offset_bottom = -32
+focus_mode = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 20
+text = "ライト切替"
+
+[node name="SprintButton" type="Button" parent="."]
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -214
+offset_top = -176
+offset_right = -24
+offset_bottom = -112
+focus_mode = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 20
+text = "ダッシュ"
+
+[node name="Joystick" type="Control" parent="."]
+anchor_right = 0.4
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("joy_gd")
+
+[node name="DebugLabel" type="Label" parent="."]
+visible = false
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 0
+offset_left = 12
+offset_top = 118
+offset_right = -12
+offset_bottom = 190
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 1, 0.65, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 15
+text = ""
+
+[node name="PauseButton" type="Button" parent="."]
+anchor_left = 1
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 0
+offset_left = -140
+offset_top = 12
+offset_right = -16
+offset_bottom = 60
+focus_mode = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 18
+text = "一時停止"
+
+[node name="PcPrompt" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260
+offset_top = 60
+offset_right = 260
+offset_bottom = 100
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 26
+text = "クリックで視点操作をはじめる"
+horizontal_alignment = 1
+
+[node name="PauseLayer" type="CanvasLayer" parent="."]
+process_mode = 3
+visible = false
+layer = 20
+
+[node name="Dim" type="ColorRect" parent="PauseLayer"]
+anchor_left = 0
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 0
+offset_top = 0
+offset_right = 0
+offset_bottom = 0
+mouse_filter = 0
+color = Color(0, 0, 0, 0.72)
+
+[node name="PauseTitle" type="Label" parent="PauseLayer"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160
+offset_top = -190
+offset_right = 160
+offset_bottom = -134
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 40
+text = "一時停止中"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="PauseLayer"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120
+offset_top = -100
+offset_right = 120
+offset_bottom = -44
+focus_mode = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 24
+text = "つづける"
+
+[node name="RestartButton" type="Button" parent="PauseLayer"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120
+offset_top = -28
+offset_right = 120
+offset_bottom = 28
+focus_mode = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 24
+text = "最初から"
+
+[node name="SensLabel" type="Label" parent="PauseLayer"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160
+offset_top = 52
+offset_right = 160
+offset_bottom = 84
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 20
+text = "視点の速さ ×1.0"
+horizontal_alignment = 1
+
+[node name="SensSlider" type="Control" parent="PauseLayer"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = 86.0
+offset_right = 160.0
+offset_bottom = 130.0
+focus_mode = 0
+script = ExtResource("sens_gd")
+
+[node name="DebugButton" type="Button" parent="PauseLayer"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160
+offset_top = 150
+offset_right = 160
+offset_bottom = 198
+focus_mode = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 20
+text = "入力デバッグ表示: OFF"
+

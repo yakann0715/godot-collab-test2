@@ -1,0 +1,35 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/horror/exit_door.gd" id="exit_gd"]
+[ext_resource type="FontFile" path="res://assets/fonts/MPLUS1p-Regular.ttf" id="font"]
+
+[sub_resource type="BoxMesh" id="door_mesh"]
+size = Vector3(0.18, 3.1, 2.4)
+
+[sub_resource type="StandardMaterial3D" id="door_mat"]
+albedo_color = Color(0.12, 0.05, 0.05, 1)
+emission_enabled = true
+emission = Color(1, 0.2, 0.15, 1)
+emission_energy_multiplier = 0.7
+
+[node name="ExitDoor" type="Node3D"]
+script = ExtResource("exit_gd")
+
+[node name="Door" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.55, 0)
+material_override = SubResource("door_mat")
+mesh = SubResource("door_mesh")
+
+[node name="ExitLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.4, 0)
+light_color = Color(1, 0.25, 0.2, 1)
+light_energy = 1.1
+omni_range = 5.0
+
+[node name="ExitLabel" type="Label3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.75, 3.25, 0)
+pixel_size = 0.008
+modulate = Color(1, 0.35, 0.3, 1)
+text = "EXIT"
+font = ExtResource("font")
+font_size = 96

@@ -30,6 +30,19 @@ func _ready() -> void:
 	dialogic.start(timeline_path)
 
 
+## タップで進める。Dialogic の入力はマウス/キー/パッドのみで
+## InputEventScreenTouch を扱わず、本プロジェクトは
+## emulate_mouse_from_touch=false のため、タップをここで橋渡しする。
+## （旧ノベルも画面タップで進む仕様だった）
+func _input(event: InputEvent) -> void:
+	if _done:
+		return
+	if event is InputEventScreenTouch and event.pressed:
+		var dialogic := get_node_or_null("/root/Dialogic")
+		if dialogic != null:
+			dialogic.Inputs.handle_input()
+
+
 func _on_dialogic_signal(argument: Variant) -> void:
 	if str(argument) == "shake":
 		var base := _bg.position

@@ -1,0 +1,125 @@
+# テンプレ側に置く汎用版（案）: エンジン展開を Actions から実行する。
+# 新規リポジトリ作成時にこのファイルが入っていれば、開始時の展開を
+# ローカル作業なしで「作業ブランチ作成 → 展開 → PR」まで自動化できる。
+#
+# 前提:
+#   - リポ設定で「GitHub Actions が PR を作成できる」許可が要る
+#     (Settings > Actions > General > Workflow permissions)。
+#   - GITHUB_TOKEN で作った PR では、Pages プレビュー等の他の
+#     ワークフローが自動では起動しない場合がある (SYNC.md 参照)。
+#   - Actions のトークンには workflows 権限が無く、ワークフロー
+#     ファイルの追加・削除を含む push は拒否される。そのため展開
+#     コミットからは .github/workflows/ の変更を外し、PR ブランチへ
+#     人が Web 画面でワークフローファイルを足す (PR 本文に手順)。
+#   - テンプレ追随 (template-sync) で展開済みプロジェクトへ
+#     再配布しないこと。
+
+name: expand-engine
+
+on:
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: "エンジン"
+        required: true
+        type: choice
+        options: [godot, renpy]
+      addons:
+        description: "アドオン (スペース区切り。例: dialogic / 空欄なら無し)"
+        required: false
+        default: ""
+        type: string
+      branch:
+        description: "作業ブランチ名 (空欄なら expand-<エンジン>)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  expand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 展開して作業ブランチと PR を作る
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENGINE: ${{ inputs.engine }}
+          ADDONS: ${{ inputs.addons }}
+          BRANCH_INPUT: ${{ inputs.branch }}
+        run: |
+          set -eu
+          if [ ! -d engines ]; then
+            echo "engines/ がありません。展開済みのため何もしません。"
+            exit 0
+          fi
+          if [ ! -d "engines/$ENGINE" ]; then
+            echo "エンジンが見つかりません: $ENGINE" >&2
+            ls engines >&2
+            exit 1
+          fi
+          case "$ADDONS" in
+            *[!a-z0-9\ -]*)
+              echo "アドオン名に使えない文字があります: $ADDONS" >&2
+              exit 1
+              ;;
+          esac
+          BRANCH="$BRANCH_INPUT"
+          if [ -z "$BRANCH" ]; then
+            BRANCH="expand-$ENGINE"
+          fi
+          case "$BRANCH" in
+            [!a-z0-9]*|*[!a-z0-9-]*)
+              echo "ブランチ名は英小文字とハイフンのみです: $BRANCH" >&2
+              exit 1
+              ;;
+          esac
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            echo "ブランチが既にあります: $BRANCH" >&2
+            exit 1
+          fi
+
+          git checkout -b "$BRANCH"
+          # shellcheck disable=SC2086
+          sh tools/expand_engine.sh "$ENGINE" $ADDONS
+
+          ADDONS="$ADDONS" python3 - <<'PY'
+          import os
+          import pathlib
+
+          known = {
+              "dialogic": ("2.0 Alpha 20", "ノベルパート（会話・選択肢）"),
+              "orchestrator": ("v2.5.stable", "ビジュアルスクリプト"),
+          }
+          addons = os.environ.get("ADDONS", "").split()
+          rows = "\n".join(
+              "| {} | {} | {} |".format(a, known.get(a, ("", ""))[0], known.get(a, ("", ""))[1])
+              for a in addons
+          )
+          p = pathlib.Path("docs/project/PROJECT.md")
+          s = p.read_text(encoding="utf-8")
+          example = "| （例: dialogic） | （例: 2.0 Alpha 20） | （例: ノベルパート） |"
+          if example in s:
+              s = s.replace(example, rows if rows else "| （なし） | | |")
+              p.write_text(s, encoding="utf-8")
+          PY
+
+          # workflows 権限が無いため、ワークフローの変更はコミットから外す
+          # (pages.yml 等の追加と validate-packs.yml 等の削除は PR 上で人が行う)
+          git checkout main -- .github/workflows
+          git clean -fd .github/workflows
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "$ENGINE で展開"
+          git push origin "HEAD:$BRANCH"
+
+          BODY="開始手順のエンジン展開です。エンジン: $ENGINE / アドオン: ${ADDONS:-なし}。マージされるまで他の作業は始めないでください (START_HERE)。ワークフローファイルはテンプレ直下に配置済みのため、この PR にワークフローの変更は含まれません。注意: GITHUB_TOKEN で作った PR では Pages プレビュー等の他のワークフローが自動では起動しない場合があります。プレビューが必要な場合は Actions から build-and-deploy-web をこのブランチで実行してください。"
+          gh pr create --base main --head "$BRANCH" --title "【展開】$ENGINE" --body "$BODY"

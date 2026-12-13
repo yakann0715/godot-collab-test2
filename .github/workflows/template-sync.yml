@@ -1,0 +1,170 @@
+# テンプレ追随: collab-template の核と、PROJECT.md のエンジンのパック分を
+# コピーして、作業ブランチと PR を作る。人は PR を見てマージするだけ。
+#
+# 前提:
+#   - リポ設定で「GitHub Actions が PR を作成できる」許可が要る
+#     (Settings > Actions > General > Workflow permissions)。
+#   - GITHUB_TOKEN で作った PR では、他のワークフローが自動では
+#     起動しない場合がある (docs/template/SYNC.md 参照)。
+#   - docs/project/ は同期で触らない。旧構成 (docs/*.md 直置き) の
+#     プロジェクトでは、固有内容を docs/project/ へ移してから同期する。
+
+name: template-sync
+
+on:
+  workflow_dispatch:
+    inputs:
+      template_repository:
+        description: "テンプレリポ (owner/repo)"
+        required: true
+        default: "m0090-dev/collab-template"
+      template_ref:
+        description: "テンプレ側の参照 (ブランチ等)"
+        required: true
+        default: "main"
+      engine:
+        description: "エンジン (PROJECT.md に記録が無い場合のみ指定。例: godot)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: テンプレリポを取得
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.template_repository }}
+          ref: ${{ inputs.template_ref }}
+          path: .template-src
+
+      - name: エンジンを特定する
+        id: engine
+        run: |
+          ENGINE="${{ inputs.engine }}"
+          if [ -z "$ENGINE" ] && [ -f docs/project/PROJECT.md ]; then
+            ENGINE="$(sed -n 's/^- エンジン: *\([a-z0-9_-]*\).*/\1/p' docs/project/PROJECT.md | head -n 1)"
+          fi
+          if [ -z "$ENGINE" ] || [ ! -d ".template-src/engines/$ENGINE" ]; then
+            echo "エンジンを特定できませんでした。先に開始手順のエンジン選択を済ませるか、実行時の入力で指定してください。" >&2
+            exit 1
+          fi
+          echo "engine=$ENGINE" >> "$GITHUB_OUTPUT"
+          echo "エンジン: $ENGINE"
+          TEMPLATE_VERSION="$(cat ".template-src/engines/$ENGINE/VERSION")"
+          PROJECT_VERSION=""
+          if [ -f docs/project/PROJECT.md ]; then
+            PROJECT_VERSION="$(sed -n 's/^- エンジンバージョン: *\([0-9][0-9.]*\).*/\1/p' docs/project/PROJECT.md | head -n 1)"
+          fi
+          if [ "$PROJECT_VERSION" != "$TEMPLATE_VERSION" ]; then
+            echo "version_note=エンジンバージョンがテンプレ側 ($TEMPLATE_VERSION) と PROJECT.md の記録 (${PROJECT_VERSION:-未記録}) でズレています。上げる場合はプロジェクト側の設定ファイルの追随も必要です。" >> "$GITHUB_OUTPUT"
+          else
+            echo "version_note=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 旧構成の固有内容を docs/project/ へ移す (ある場合のみ)
+        run: |
+          mkdir -p docs/project
+          if [ -f docs/PROJECT.md ] && [ ! -f docs/project/PROJECT.md ]; then
+            cp docs/PROJECT.md docs/project/PROJECT.md
+          fi
+          for f in docs/FOR_PARTNER.md docs/GUIDE_FOR_PARTNER.md; do
+            if [ -f "$f" ]; then
+              if [ ! -f docs/project/PARTNER.md ]; then
+                cp .template-src/docs/project/PARTNER.md docs/project/PARTNER.md
+              fi
+              printf '\n\n---\n\n## 旧構成から移した内容 (%s)\n\n' "$f" >> docs/project/PARTNER.md
+              cat "$f" >> docs/project/PARTNER.md
+            fi
+          done
+          if [ -d docs/roles ]; then
+            if [ ! -f docs/project/ROLES.md ]; then
+              cp .template-src/docs/project/ROLES.md docs/project/ROLES.md
+            fi
+            for f in docs/roles/*.md; do
+              printf '\n\n---\n\n## 旧構成から移した内容 (%s)\n\n' "$f" >> docs/project/ROLES.md
+              cat "$f" >> docs/project/ROLES.md
+            done
+          fi
+          if [ -f docs/RESOURCES.md ] && [ ! -f docs/project/SLOTS.md ]; then
+            cp docs/RESOURCES.md docs/project/SLOTS.md
+          fi
+          # 雛形が無い固有ファイルは雛形で補う (既存は上書きしない)
+          for f in PROJECT.md ROLES.md PARTNER.md SLOTS.md addons.txt; do
+            if [ ! -f "docs/project/$f" ]; then
+              cp ".template-src/docs/project/$f" "docs/project/$f"
+            fi
+          done
+
+      - name: 核とパック分をコピーする
+        env:
+          ENGINE: ${{ steps.engine.outputs.engine }}
+        run: |
+          PACK=".template-src/engines/$ENGINE"
+          # 核の文書 (エンジン固有の置き場は別に扱う)
+          mkdir -p docs/template
+          rsync -a --delete --exclude 'engines/' .template-src/docs/template/ docs/template/
+          # エンジン固有の文書 (パック直下の md だけ)
+          rm -rf docs/template/engines
+          mkdir -p "docs/template/engines/$ENGINE"
+          cp "$PACK"/*.md "docs/template/engines/$ENGINE/"
+          # 核のツールとアドオン取得定義
+          mkdir -p tools
+          rsync -a --delete --exclude 'addons/' .template-src/tools/ tools/
+          if [ -d "$PACK/addons" ]; then
+            mkdir -p tools/addons
+            rsync -a --delete "$PACK/addons/" tools/addons/
+          else
+            rm -rf tools/addons
+          fi
+          # Issue テンプレート
+          mkdir -p .github/ISSUE_TEMPLATE
+          rsync -a --delete .template-src/.github/ISSUE_TEMPLATE/ .github/ISSUE_TEMPLATE/
+          # パックの sync/ を配置そのままに重ねる (ワークフロー、書き出し設定、フォント等)
+          if [ -d "$PACK/sync" ]; then
+            rsync -a "$PACK/sync/" ./
+          fi
+          # ワークフローファイルは同期で触らない
+          # (workflows 権限が無い経路では push が拒否されるため。
+          #  ワークフローの更新は管理人が手作業で行う)
+          # 旧構成の文書を片付ける
+          rm -f docs/START_HERE.md docs/READING.md docs/RULES.md docs/RESOURCES.md \
+                docs/RESOURCE_CHECK.md docs/SYNC.md docs/PROJECT.md \
+                docs/FOR_PARTNER.md docs/GUIDE_FOR_PARTNER.md \
+                docs/PARTNER_NOTES_TEMPLATE.md docs/NOTES-*.md
+          rm -rf docs/roles
+          rm -rf .template-src
+
+      - name: 差分があればブランチと PR を作る
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ENGINE: ${{ steps.engine.outputs.engine }}
+          VERSION_NOTE: ${{ steps.engine.outputs.version_note }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "差分はありません。テンプレに追随済みです。"
+            exit 0
+          fi
+          BRANCH="template-sync-$(date +%Y%m%d-%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add -A
+          git commit -m "テンプレ追随 (collab-template / $ENGINE)"
+          git push origin "$BRANCH"
+          BODY="collab-template の核と $ENGINE パック分を同期しました。docs/project/ は触っていません。"
+          if [ -n "$VERSION_NOTE" ]; then
+            BODY="$BODY
+
+          注意: $VERSION_NOTE"
+          fi
+          BODY="$BODY
+
+          注意: GITHUB_TOKEN で作った PR では、Pages プレビュー等の他のワークフローが自動では起動しない場合があります。必要な確認は実行の承認をするか、マージ後に main の公開で確認してください。"
+          gh pr create --title "テンプレ追随 (collab-template / $ENGINE)" --body "$BODY"

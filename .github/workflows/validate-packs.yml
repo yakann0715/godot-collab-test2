@@ -1,0 +1,70 @@
+# テンプレリポ専用: 各エンジンパックを展開して、プロジェクトとして
+# 開けるかを確認する。プロジェクト側へは配らない
+# (展開後も残るが、engines/ が無ければ自動でスキップする)。
+
+name: validate-packs
+
+on:
+  push:
+    paths:
+      - "engines/**"
+      - "docs/**"
+      - "tools/**"
+      - ".github/workflows/validate-packs.yml"
+  workflow_dispatch:
+
+jobs:
+  expand:
+    # 展開済みプロジェクトでは engines/ が無いので何もしない
+    if: hashFiles('engines/**') != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [godot, renpy]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: パックを展開する (開始手順の再現)
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          DEST="$RUNNER_TEMP/project"
+          mkdir -p "$DEST"
+          cp -R . "$DEST/"
+          rm -rf "$DEST/.git"
+          cd "$DEST"
+          sh tools/expand_engine.sh "$ENGINE"
+          # 参照パスの整合を軽く見る (旧構成のパスが残っていないこと)
+          if grep -RInE --exclude=template-sync.yml 'docs/(START_HERE|READING|RULES|RESOURCES|RESOURCE_CHECK|SYNC|PROJECT|FOR_PARTNER|GUIDE_FOR_PARTNER)\.md|docs/roles/|NOTES-(godot|renpy)\.md' \
+              "$DEST/docs" "$DEST/tools" "$DEST/.github" 2>/dev/null; then
+            echo "旧構成への参照が残っています。" >&2
+            exit 1
+          fi
+          find "$DEST" -type f | sort | head -n 50
+
+      - name: Godot インポートチェック
+        if: matrix.engine == 'godot'
+        run: |
+          VERSION="$(cat engines/godot/VERSION)"
+          cd "$RUNNER_TEMP"
+          curl -L -o godot.zip "https://github.com/godotengine/godot/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_linux.x86_64.zip"
+          unzip -o godot.zip
+          mv "Godot_v${VERSION}-stable_linux.x86_64" godot
+          chmod +x godot
+          cd "$RUNNER_TEMP/project"
+          sh tools/setup_addons.sh
+          "$RUNNER_TEMP/godot" --headless --path "$RUNNER_TEMP/project" --import
+
+      - name: Ren'Py lint チェック
+        if: matrix.engine == 'renpy'
+        run: |
+          VERSION="$(cat engines/renpy/VERSION)"
+          cd "$RUNNER_TEMP"
+          curl -L -o sdk.tar.bz2 "https://www.renpy.org/dl/${VERSION}/renpy-${VERSION}-sdk.tar.bz2"
+          tar -xjf sdk.tar.bz2
+          mv "renpy-${VERSION}-sdk" renpy-sdk
+          cd "$RUNNER_TEMP/project"
+          sh tools/setup_addons.sh
+          SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
+            "$RUNNER_TEMP/renpy-sdk/renpy.sh" "$RUNNER_TEMP/project" lint

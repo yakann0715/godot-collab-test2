@@ -474,19 +474,62 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -410
 offset_top = 252
-offset_right = -90
+offset_right = -250
+offset_bottom = 296
+focus_mode = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 15
+text = "入力デバッグ: OFF"
+
+[node name="DebugLightLabel" type="Label" parent="PauseLayer"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240
+offset_top = 228
+offset_right = 60
+offset_bottom = 250
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.65, 0.9, 0.65, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 15
+text = "デバッグ用 明るさ"
+
+[node name="BrightButton" type="Button" parent="PauseLayer"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240
+offset_top = 252
+offset_right = -70
 offset_bottom = 296
 focus_mode = 0
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 16
-text = "入力デバッグ表示: OFF"
+text = "明るくする: OFF"
+
+[node name="DarkButton" type="Button" parent="PauseLayer"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -60
+offset_top = 252
+offset_right = 110
+offset_bottom = 296
+focus_mode = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 16
+text = "暗くする: OFF"
 
 [node name="MenuHint" type="Label" parent="PauseLayer"]
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -50
+offset_left = 120
 offset_top = 258
 offset_right = 410
 offset_bottom = 292

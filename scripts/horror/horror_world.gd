@@ -18,6 +18,15 @@ signal game_finished(clear: bool)
 @export var stick_zone_ratio := 0.4
 @export var battery_boost_duration := 20.0
 
+## デバッグ用 明るさ切替（メニューのトグル）。通常値はシーンの Environment と一致させる。
+@export_group("デバッグ明るさ")
+@export var normal_ambient_color := Color(0.16, 0.17, 0.21)
+@export_range(0.0, 4.0, 0.01) var normal_ambient_energy := 0.55
+@export var bright_ambient_color := Color(0.75, 0.78, 0.85)
+@export_range(0.0, 4.0, 0.01) var bright_ambient_energy := 1.6
+@export var dark_ambient_color := Color(0.16, 0.17, 0.21)
+@export_range(0.0, 4.0, 0.01) var dark_ambient_energy := 0.03
+
 ## アイテム定義（名前・説明は床アイテム側の @export が正。ここは使用可否とアイコン口）
 const ITEM_DEFS := {
 	"battery": {"usable": true, "icon": "res://assets/images/item_battery.png"},
@@ -63,6 +72,9 @@ var _joy_touch := -1
 var _look_touch := -1
 var _look_last := Vector2.ZERO
 var _debug := false
+var _debug_bright := false  # デバッグ: 明るくする（暗くすると排他）
+var _debug_dark := false  # デバッグ: 暗くする（明るくすると排他）
+var _environment: Environment
 var _counts := {"battery": 0, "drink": 0}
 var _item_defs := {}  # item_id -> {name, desc}（拾った床アイテムから記録）
 var _memos := {}  # memo_title -> 本文
@@ -90,6 +102,7 @@ var _ev_log: Array[String] = []
 @onready var _pc_prompt: Label = $HUD/PcPrompt
 @onready var _debug_label: Label = $HUD/DebugLabel
 @onready var _pause_layer: CanvasLayer = $HUD/PauseLayer
+@onready var _world_environment: WorldEnvironment = $WorldEnvironment
 
 
 func cell_to_world(cx: int, cz: int) -> Vector3:
@@ -105,6 +118,11 @@ func world_to_cell(p: Vector3) -> Vector2i:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# 明るさ切替で書き換えるため、シーン共有のリソースを複製して持つ
+	# （最初から＝リロードでは通常の暗さに戻る）
+	_environment = _world_environment.environment.duplicate()
+	_world_environment.environment = _environment
+	_apply_debug_brightness()
 	var astar := AStarGrid2D.new()
 	astar.region = Rect2i(0, 0, cols, rows)
 	astar.cell_size = Vector2(1, 1)
@@ -139,8 +157,15 @@ func _ready() -> void:
 	$HUD/PauseLayer/DebugButton.pressed.connect(func() -> void:
 		_debug = not _debug
 		_debug_label.visible = _debug
-		$HUD/PauseLayer/DebugButton.text = "入力デバッグ表示: ON" if _debug else "入力デバッグ表示: OFF"
+		$HUD/PauseLayer/DebugButton.text = "入力デバッグ: ON" if _debug else "入力デバッグ: OFF"
 	)
+	$HUD/PauseLayer/BrightButton.pressed.connect(func() -> void:
+		set_debug_brightness(not _debug_bright, false)
+	)
+	$HUD/PauseLayer/DarkButton.pressed.connect(func() -> void:
+		set_debug_brightness(false, not _debug_dark)
+	)
+	_refresh_debug_buttons()
 	_touch_mode = DisplayServer.is_touchscreen_available()
 	_apply_touch_mode()
 	_update_objective()
@@ -343,6 +368,34 @@ func _apply_touch_mode() -> void:
 		_help.text = "WASD移動 マウス視点 Shiftダッシュ Fライト E拾う"
 
 
+## デバッグ用 明るさ切替。明るくする／暗くするは排他で、両方OFFが通常。
+## メニューを閉じても状態は維持される（リロードで通常に戻る）。
+func set_debug_brightness(bright: bool, dark: bool) -> void:
+	_debug_bright = bright and not dark
+	_debug_dark = dark and not bright
+	_apply_debug_brightness()
+	_refresh_debug_buttons()
+
+
+func _apply_debug_brightness() -> void:
+	if _environment == null:
+		return
+	if _debug_bright:
+		_environment.ambient_light_color = bright_ambient_color
+		_environment.ambient_light_energy = bright_ambient_energy
+	elif _debug_dark:
+		_environment.ambient_light_color = dark_ambient_color
+		_environment.ambient_light_energy = dark_ambient_energy
+	else:
+		_environment.ambient_light_color = normal_ambient_color
+		_environment.ambient_light_energy = normal_ambient_energy
+
+
+func _refresh_debug_buttons() -> void:
+	$HUD/PauseLayer/BrightButton.text = "明るくする: ON" if _debug_bright else "明るくする: OFF"
+	$HUD/PauseLayer/DarkButton.text = "暗くする: ON" if _debug_dark else "暗くする: OFF"
+
+
 func set_pause(v: bool) -> void:
 	if v:
 		_joy_touch = -1
@@ -417,6 +470,7 @@ func _use_selected_item() -> void:
 
 ## メニューのアイテム一覧・詳細・目標表示を現在の所持状況に合わせる。
 func _refresh_menu() -> void:
+	_refresh_debug_buttons()
 	var layer := $HUD/PauseLayer
 	var rows := {
 		"battery": "乾電池 ×%d" % int(_counts["battery"]),

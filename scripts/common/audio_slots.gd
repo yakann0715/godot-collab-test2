@@ -19,6 +19,7 @@ const SE_PATHS := {
 	"horror_key": "res://assets/audio/se/horror_key.wav",
 	"horror_pickup": "res://assets/audio/se/horror_pickup.wav",
 	"horror_item_use": "res://assets/audio/se/horror_item_use.wav",
+	"horror_talk": "res://assets/audio/se/horror_talk.wav",
 	"horror_caught": "res://assets/audio/se/horror_caught.wav",
 	"horror_clear": "res://assets/audio/se/horror_clear.wav",
 	"sniper_shot": "res://assets/audio/se/sniper_shot.wav",

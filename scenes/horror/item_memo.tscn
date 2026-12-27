@@ -18,8 +18,8 @@ radius = 0.5
 [node name="ItemMemo" type="Node3D"]
 script = ExtResource("item_gd")
 item_id = "memo"
-display_name = "謎のメモ"
-description = "誰かが残したメモ。メニューで本文が読める。"
+display_name = "日記の破片"
+description = "破れた日記の1ページ。メニューで本文が読める。"
 model_path = "res://assets/models/item_memo.glb"
 icon_path = "res://assets/images/item_memo.png"
 
@@ -42,7 +42,7 @@ pixel_size = 0.0022
 font = ExtResource("font")
 font_size = 64
 modulate = Color(1, 0.95, 0.8, 1)
-text = "謎のメモ"
+text = "日記の破片"
 
 [node name="PickupArea" type="Area3D" parent="."]
 

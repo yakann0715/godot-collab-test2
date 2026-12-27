@@ -1,0 +1,58 @@
+[gd_scene load_steps=6 format=3]
+
+[sub_resource type="StandardMaterial3D" id="top_mat"]
+albedo_color = Color(0.62, 0.52, 0.38, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="frame_mat"]
+albedo_color = Color(0.3, 0.32, 0.36, 1)
+roughness = 0.6
+metallic = 0.4
+
+[sub_resource type="BoxMesh" id="top_mesh"]
+size = Vector3(0.68, 0.05, 0.48)
+
+[sub_resource type="BoxMesh" id="leg_mesh"]
+size = Vector3(0.06, 0.7, 0.4)
+
+[sub_resource type="BoxMesh" id="chair_mesh"]
+size = Vector3(0.42, 0.05, 0.4)
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.72, 0.78, 1.05)
+
+[node name="ClassroomDesk" type="StaticBody3D"]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0.12)
+shape = SubResource("shape")
+
+[node name="DeskTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, -0.18)
+material_override = SubResource("top_mat")
+mesh = SubResource("top_mesh")
+
+[node name="DeskLegL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.36, -0.18)
+material_override = SubResource("frame_mat")
+mesh = SubResource("leg_mesh")
+
+[node name="DeskLegR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0.36, -0.18)
+material_override = SubResource("frame_mat")
+mesh = SubResource("leg_mesh")
+
+[node name="ChairSeat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.38)
+material_override = SubResource("top_mat")
+mesh = SubResource("chair_mesh")
+
+[node name="ChairBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0.56)
+material_override = SubResource("top_mat")
+mesh = SubResource("chair_mesh")
+
+[node name="ChairLegs" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.38)
+material_override = SubResource("frame_mat")
+mesh = SubResource("leg_mesh")

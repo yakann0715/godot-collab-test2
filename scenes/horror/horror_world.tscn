@@ -1,25 +1,77 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/horror/horror_world.gd" id="world_gd"]
 [ext_resource type="PackedScene" path="res://scenes/horror/wall_block.tscn" id="wall"]
 [ext_resource type="PackedScene" path="res://scenes/horror/floor.tscn" id="floor"]
-[ext_resource type="PackedScene" path="res://scenes/horror/ceiling.tscn" id="ceiling"]
 [ext_resource type="PackedScene" path="res://scenes/horror/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://scenes/horror/chaser.tscn" id="chaser"]
-[ext_resource type="PackedScene" path="res://scenes/horror/key_item.tscn" id="key"]
-[ext_resource type="PackedScene" path="res://scenes/horror/exit_door.tscn" id="exit"]
+[ext_resource type="PackedScene" path="res://scenes/horror/school_gate.tscn" id="gate"]
 [ext_resource type="PackedScene" path="res://scenes/horror/horror_hud.tscn" id="hud"]
 [ext_resource type="PackedScene" path="res://scenes/horror/item_battery.tscn" id="item_battery"]
 [ext_resource type="PackedScene" path="res://scenes/horror/item_drink.tscn" id="item_drink"]
 [ext_resource type="PackedScene" path="res://scenes/horror/item_memo.tscn" id="item_memo"]
 [ext_resource type="PackedScene" path="res://scenes/horror/staircase.tscn" id="staircase"]
+[ext_resource type="PackedScene" path="res://scenes/horror/student.tscn" id="student"]
+[ext_resource type="PackedScene" path="res://scenes/horror/classroom_desk.tscn" id="desk"]
+[ext_resource type="FontFile" path="res://assets/fonts/MPLUS1p-Regular.ttf" id="font"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
-background_color = Color(0, 0, 0, 1)
+background_color = Color(0.13, 0.07, 0.11, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.16, 0.17, 0.21, 1)
-ambient_light_energy = 0.55
+ambient_light_color = Color(0.38, 0.3, 0.32, 1)
+ambient_light_energy = 0.45
+
+[sub_resource type="BoxMesh" id="unit_box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="window_mat"]
+albedo_color = Color(0.85, 0.45, 0.22, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.5, 0.24, 1)
+emission_energy_multiplier = 1.1
+
+[sub_resource type="StandardMaterial3D" id="board_mat"]
+albedo_color = Color(0.1, 0.22, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="metal_mat"]
+albedo_color = Color(0.35, 0.37, 0.42, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="locker_mat"]
+albedo_color = Color(0.45, 0.42, 0.36, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="trunk_mat"]
+albedo_color = Color(0.25, 0.18, 0.12, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="leaf_mat"]
+albedo_color = Color(0.1, 0.2, 0.12, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="tank_mat"]
+albedo_color = Color(0.5, 0.52, 0.55, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="roof_mat"]
+albedo_color = Color(0.32, 0.3, 0.3, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="yard_mat"]
+albedo_color = Color(0.24, 0.22, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="cyl"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1
+
+[sub_resource type="SphereMesh" id="sphere"]
+radius = 0.5
+height = 1
 
 [node name="HorrorWorld" type="Node3D"]
 script = ExtResource("world_gd")
@@ -27,1364 +79,1821 @@ script = ExtResource("world_gd")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
 
-[node name="Maze" type="Node3D" parent="."]
-
-[node name="Floor" parent="Maze" instance=ExtResource("floor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
-
-[node name="Floor2Main" parent="Maze" instance=ExtResource("floor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.866667, 0, 3.5, -3)
-
-[node name="Floor2East" parent="Maze" instance=ExtResource("floor")]
-transform = Transform3D(0.789474, 0, 0, 0, 1, 0, 0, 0, 0.133333, 6.0, 3.5, 19.5)
-
-[node name="Floor2West" parent="Maze" instance=ExtResource("floor")]
-transform = Transform3D(0.052632, 0, 0, 0, 1, 0, 0, 0, 0.133333, -27.0, 3.5, 19.5)
-
-[node name="Ceiling2" parent="Maze" instance=ExtResource("ceiling")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0)
-
-[node name="Staircase" parent="Maze" instance=ExtResource("staircase")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18)
-
-[node name="Walls" type="Node3D" parent="Maze"]
-
-[node name="Wall0_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, -21.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall1_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 1.7, -21.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 1.7, -21.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall3_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 1.7, -21.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall4_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 1.7, -21.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall5_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 1.7, -21.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall6_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 1.7, -21.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall7_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 1.7, -21.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall8_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 1.7, -21.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall9_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.7, -21.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall10_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 1.7, -21.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall11_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 1.7, -21.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall12_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 1.7, -21.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall13_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 1.7, -21.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall14_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 1.7, -21.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall15_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 1.7, -21.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall16_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.7, -21.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall17_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 1.7, -21.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall18_0" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, -21.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall0_1" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, -18.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall6_1" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 1.7, -18.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall14_1" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 1.7, -18.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall18_1" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, -18.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall0_2" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, -15.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_2" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 1.7, -15.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall3_2" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 1.7, -15.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall6_2" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 1.7, -15.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall9_2" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.7, -15.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall10_2" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 1.7, -15.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall11_2" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 1.7, -15.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall14_2" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 1.7, -15.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall16_2" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.7, -15.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall18_2" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, -15.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall0_3" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, -12.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall3_3" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 1.7, -12.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall9_3" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.7, -12.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall14_3" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 1.7, -12.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall16_3" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.7, -12.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall18_3" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, -12.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall0_4" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, -9.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall3_4" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 1.7, -9.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall5_4" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 1.7, -9.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall6_4" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 1.7, -9.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall7_4" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 1.7, -9.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall9_4" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.7, -9.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall11_4" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 1.7, -9.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall12_4" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 1.7, -9.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall13_4" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 1.7, -9.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall14_4" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 1.7, -9.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall16_4" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.7, -9.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall18_4" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, -9.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall0_5" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, -6.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall5_5" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 1.7, -6.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall9_5" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.7, -6.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall16_5" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.7, -6.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall18_5" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, -6.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall0_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, -3.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall1_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 1.7, -3.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 1.7, -3.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall3_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 1.7, -3.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall5_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 1.7, -3.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall7_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 1.7, -3.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall8_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 1.7, -3.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall9_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.7, -3.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall10_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 1.7, -3.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall11_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 1.7, -3.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall13_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 1.7, -3.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall14_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 1.7, -3.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall16_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.7, -3.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall18_6" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, -3.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall0_7" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, 0.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall7_7" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 1.7, 0.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall11_7" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 1.7, 0.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall16_7" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.7, 0.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall18_7" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, 0.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall0_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, 3.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 1.7, 3.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall3_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 1.7, 3.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall4_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 1.7, 3.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall5_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 1.7, 3.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall6_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 1.7, 3.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall7_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 1.7, 3.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall9_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.7, 3.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall11_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 1.7, 3.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall12_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 1.7, 3.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall13_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 1.7, 3.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall14_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 1.7, 3.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall15_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 1.7, 3.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall16_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.7, 3.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall18_8" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, 3.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall0_9" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, 6.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_9" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 1.7, 6.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall9_9" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.7, 6.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall16_9" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.7, 6.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall18_9" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, 6.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall0_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, 9.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 1.7, 9.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall4_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 1.7, 9.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall5_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 1.7, 9.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall6_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 1.7, 9.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall7_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 1.7, 9.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall8_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 1.7, 9.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall9_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.7, 9.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall10_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 1.7, 9.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall11_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 1.7, 9.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall12_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 1.7, 9.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall13_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 1.7, 9.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall16_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.7, 9.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall18_10" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, 9.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall0_11" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, 12.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_11" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 1.7, 12.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall13_11" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 1.7, 12.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall16_11" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.7, 12.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall18_11" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, 12.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall0_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, 15.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 1.7, 15.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall3_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 1.7, 15.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall4_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 1.7, 15.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall5_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 1.7, 15.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall7_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 1.7, 15.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall8_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 1.7, 15.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall9_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.7, 15.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall10_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 1.7, 15.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall11_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 1.7, 15.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall13_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 1.7, 15.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall15_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 1.7, 15.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall16_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.7, 15.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall18_12" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, 15.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall0_13" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, 18.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall5_13" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 1.7, 18.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall18_13" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, 18.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall0_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 1.7, 21.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall1_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 1.7, 21.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 1.7, 21.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall3_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 1.7, 21.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall4_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 1.7, 21.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall5_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 1.7, 21.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall6_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 1.7, 21.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall7_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 1.7, 21.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall8_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 1.7, 21.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall9_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.7, 21.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall10_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 1.7, 21.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall11_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 1.7, 21.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall12_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 1.7, 21.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall13_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 1.7, 21.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall14_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 1.7, 21.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall15_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 1.7, 21.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall16_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.7, 21.0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall17_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 1.7, 21.0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall18_14" parent="Maze/Walls" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 1.7, 21.0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Maze2" type="Node3D" parent="."]
-
-[node name="Walls2" type="Node3D" parent="Maze2"]
-
-[node name="Wall2_0_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, -21)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_1_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 5.3, -21)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_2_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 5.3, -21)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_3_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 5.3, -21)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_4_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 5.3, -21)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_5_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 5.3, -21)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_6_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 5.3, -21)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_7_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 5.3, -21)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_8_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 5.3, -21)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_9_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 5.3, -21)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_10_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 5.3, -21)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_11_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 5.3, -21)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_12_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 5.3, -21)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_13_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 5.3, -21)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_14_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 5.3, -21)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_15_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 5.3, -21)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_16_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 5.3, -21)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_17_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 5.3, -21)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_18_0" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, -21)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_0_1" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, -18)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_5_1" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 5.3, -18)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_12_1" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 5.3, -18)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_18_1" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, -18)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_0_2" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, -15)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_2_2" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 5.3, -15)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_3_2" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 5.3, -15)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_5_2" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 5.3, -15)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_7_2" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 5.3, -15)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_8_2" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 5.3, -15)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_9_2" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 5.3, -15)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_10_2" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 5.3, -15)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_12_2" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 5.3, -15)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_14_2" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 5.3, -15)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_15_2" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 5.3, -15)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_16_2" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 5.3, -15)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_18_2" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, -15)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_0_3" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, -12)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_3_3" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 5.3, -12)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_7_3" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 5.3, -12)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_12_3" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 5.3, -12)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_16_3" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 5.3, -12)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_18_3" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, -12)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_0_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, -9)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_2_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 5.3, -9)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_3_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 5.3, -9)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_4_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 5.3, -9)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_5_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 5.3, -9)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_7_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 5.3, -9)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_9_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 5.3, -9)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_10_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 5.3, -9)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_11_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 5.3, -9)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_12_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 5.3, -9)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_13_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 5.3, -9)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_14_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 5.3, -9)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_16_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 5.3, -9)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_18_4" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, -9)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_0_5" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, -6)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_7_5" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 5.3, -6)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_14_5" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 5.3, -6)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_18_5" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, -6)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_0_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, -3)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_2_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 5.3, -3)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_3_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 5.3, -3)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_4_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 5.3, -3)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_5_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 5.3, -3)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_6_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 5.3, -3)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_7_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 5.3, -3)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_8_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 5.3, -3)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_9_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 5.3, -3)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_10_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 5.3, -3)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_11_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 5.3, -3)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_13_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 5.3, -3)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_14_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 5.3, -3)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_15_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 5.3, -3)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_16_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 5.3, -3)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_18_6" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, -3)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_0_7" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, 0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_5_7" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 5.3, 0)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_13_7" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 5.3, 0)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_18_7" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, 0)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_0_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, 3)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_1_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 5.3, 3)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_2_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 5.3, 3)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_3_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 5.3, 3)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_5_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 5.3, 3)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_7_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 5.3, 3)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_8_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 5.3, 3)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_9_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 5.3, 3)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_10_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 5.3, 3)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_11_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 5.3, 3)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_13_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 5.3, 3)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_15_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 5.3, 3)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_16_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 5.3, 3)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_18_8" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, 3)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_0_9" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, 6)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_5_9" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 5.3, 6)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_11_9" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 5.3, 6)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_13_9" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 5.3, 6)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_18_9" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, 6)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_0_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, 9)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_2_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 5.3, 9)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_3_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 5.3, 9)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_4_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 5.3, 9)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_5_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 5.3, 9)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_6_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 5.3, 9)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_7_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 5.3, 9)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_8_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 5.3, 9)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_9_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 5.3, 9)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_11_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 5.3, 9)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_13_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 5.3, 9)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_14_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 5.3, 9)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_15_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 5.3, 9)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_16_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 5.3, 9)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_18_10" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, 9)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_0_11" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, 12)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_7_11" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 5.3, 12)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_11_11" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 5.3, 12)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_18_11" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, 12)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_0_12" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, 15)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_1_12" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 5.3, 15)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_2_12" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 5.3, 15)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_7_12" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 5.3, 15)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_9_12" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 5.3, 15)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_10_12" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 5.3, 15)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_11_12" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 5.3, 15)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_12_12" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 5.3, 15)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_13_12" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 5.3, 15)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_15_12" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 5.3, 15)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_16_12" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 5.3, 15)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_18_12" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, 15)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_0_13" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, 18)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_15_13" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 5.3, 18)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_18_13" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, 18)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_0_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 5.3, 21)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_1_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 5.3, 21)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_2_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 5.3, 21)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_3_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 5.3, 21)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_4_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 5.3, 21)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_5_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 5.3, 21)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_6_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 5.3, 21)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_7_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 5.3, 21)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_8_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 5.3, 21)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_9_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 5.3, 21)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_10_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 5.3, 21)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_11_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 5.3, 21)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_12_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 5.3, 21)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_13_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 5.3, 21)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_14_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 5.3, 21)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_15_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 5.3, 21)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="Wall2_16_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 5.3, 21)
-tint = Color(0.16, 0.17, 0.21, 1)
-
-[node name="Wall2_17_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 5.3, 21)
-tint = Color(0.14, 0.16, 0.2, 1)
-
-[node name="Wall2_18_14" parent="Maze2/Walls2" instance=ExtResource("wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 5.3, 21)
-tint = Color(0.18, 0.18, 0.22, 1)
-
-[node name="CeilingLights" type="Node3D" parent="Maze"]
-
-[node name="CeilLight0" type="OmniLight3D" parent="Maze/CeilingLights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 3, -18.0)
-light_color = Color(0.65, 0.72, 1, 1)
-light_energy = 0.55
-omni_range = 7.0
-
-[node name="CeilLight1" type="OmniLight3D" parent="Maze/CeilingLights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 3, 0.0)
-light_color = Color(0.65, 0.72, 1, 1)
-light_energy = 0.55
-omni_range = 7.0
-
-[node name="CeilLight2" type="OmniLight3D" parent="Maze/CeilingLights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 3, 12.0)
-light_color = Color(0.65, 0.72, 1, 1)
-light_energy = 0.55
-omni_range = 7.0
-
-[node name="CeilLight3" type="OmniLight3D" parent="Maze/CeilingLights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.6, -18.0)
-light_color = Color(0.65, 0.72, 1, 1)
-light_energy = 0.55
-omni_range = 7.0
-
-[node name="CeilLight4" type="OmniLight3D" parent="Maze/CeilingLights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.6, 0.0)
-light_color = Color(0.65, 0.72, 1, 1)
-light_energy = 0.55
-omni_range = 7.0
-
-[node name="CeilLight5" type="OmniLight3D" parent="Maze/CeilingLights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 6.6, 12.0)
-light_color = Color(0.65, 0.72, 1, 1)
-light_energy = 0.55
-omni_range = 7.0
+[node name="SunsetLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, 0.25, -0.433, 0, 0.866, 0.5, 0.5, -0.433, 0.75, 0, 20, 0)
+light_color = Color(1, 0.55, 0.32, 1)
+light_energy = 0.25
+shadow_enabled = false
+
+[node name="School" type="Node3D" parent="."]
+
+[node name="Wall1" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(16, 0, 0, 0, 1, 0, 0, 0, 0.1, 0, 1.7, -10.8)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall2" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(9.5, 0, 0, 0, 1, 0, 0, 0, 0.1, -9.75, 1.7, 10.8)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall3" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(5.5, 0, 0, 0, 1, 0, 0, 0, 0.1, 15.75, 1.7, 10.8)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall4" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 7.2, -24, 1.7, 0)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall5" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 7.2, 24, 1.7, 0)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall6" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(1.7, 0, 0, 0, 1, 0, 0, 0, 0.1, -21.45, 1.7, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall7" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 0.1, -12, 1.7, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall8" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 0.1, 0, 1.7, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall9" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 0.1, 12, 1.7, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall10" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(1.7, 0, 0, 0, 1, 0, 0, 0, 0.1, 21.45, 1.7, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall11" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.2, 0, 0, 0, 1, 0, 0, 0, 0.1, -19.2, 1.7, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall12" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(1.9, 0, 0, 0, 1, 0, 0, 0, 0.1, -9.75, 1.7, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall13" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.2, 0, 0, 0, 1, 0, 0, 0, 0.1, -0.3, 1.7, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall14" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.2, 0, 0, 0, 1, 0, 0, 0, 0.1, 12.3, 1.7, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall15" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(1.7, 0, 0, 0, 1, 0, 0, 0, 0.1, 21.45, 1.7, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall16" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, -12, 1.7, -6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall17" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, -12, 1.7, 6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall18" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, 0, 1.7, -6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall19" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, 0, 1.7, 6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall20" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, 12, 1.7, -6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall21" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, 12, 1.7, 6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Sign1" type="Label3D" parent="School"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2.55, -1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "1年1組"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box1" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -21.6, 1.95, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box2" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -18, 1.95, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box3" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -14.4, 1.95, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box4" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, -23.78, 1.7, -6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box5" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, -22.5, 0.45, -6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk1" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.2, 0, -8.2)
+
+[node name="Desk2" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.2, 0, -4.4)
+
+[node name="Desk3" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.2, 0, -8.2)
+
+[node name="Desk4" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.2, 0, -4.4)
+
+[node name="Desk5" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.2, 0, -8.2)
+
+[node name="Desk6" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.2, 0, -4.4)
+
+[node name="Sign2" type="Label3D" parent="School"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.55, -1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "1年2組"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box6" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -9.6, 1.95, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box7" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -6, 1.95, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box8" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -2.4, 1.95, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box9" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, -11.78, 1.7, -6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box10" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, -10.5, 0.45, -6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk7" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 0, -8.2)
+
+[node name="Desk8" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 0, -4.4)
+
+[node name="Desk9" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 0, -8.2)
+
+[node name="Desk10" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 0, -4.4)
+
+[node name="Desk11" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 0, -8.2)
+
+[node name="Desk12" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 0, -4.4)
+
+[node name="Sign3" type="Label3D" parent="School"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.55, -1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "保健室"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box11" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 2.4, 1.95, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box12" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 6, 1.95, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box13" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 9.6, 1.95, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box14" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, 0.22, 1.7, -6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box15" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, 1.5, 0.45, -6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk13" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.8, 0, -8.2)
+
+[node name="Desk14" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.8, 0, -4.4)
+
+[node name="Desk15" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.8, 0, -8.2)
+
+[node name="Desk16" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.8, 0, -4.4)
+
+[node name="Desk17" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.8, 0, -8.2)
+
+[node name="Desk18" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.8, 0, -4.4)
+
+[node name="Sign4" type="Label3D" parent="School"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.55, -1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "職員室"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box16" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 14.4, 1.95, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box17" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 18, 1.95, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box18" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 21.6, 1.95, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box19" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, 12.22, 1.7, -6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box20" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, 13.5, 0.45, -6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk19" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.8, 0, -8.2)
+
+[node name="Desk20" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.8, 0, -4.4)
+
+[node name="Desk21" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.8, 0, -8.2)
+
+[node name="Desk22" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.8, 0, -4.4)
+
+[node name="Desk23" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.8, 0, -8.2)
+
+[node name="Desk24" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.8, 0, -4.4)
+
+[node name="Sign5" type="Label3D" parent="School"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 2.55, 1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "1年3組"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box21" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -9.6, 1.95, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box22" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -6, 1.95, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box23" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -2.4, 1.95, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box24" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, -11.78, 1.7, 6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box25" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, -10.5, 0.45, 6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk25" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 0, 4.4)
+
+[node name="Desk26" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 0, 8.2)
+
+[node name="Desk27" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 0, 4.4)
+
+[node name="Desk28" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 0, 8.2)
+
+[node name="Desk29" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 0, 4.4)
+
+[node name="Desk30" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 0, 8.2)
+
+[node name="Sign6" type="Label3D" parent="School"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 2.55, 1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "玄関ホール"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box26" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 2.4, 1.95, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box27" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 9.6, 1.95, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box28" type="MeshInstance3D" parent="School"]
+transform = Transform3D(1.6, 0, 0, 0, 1.3, 0, 0, 0, 0.45, 1.6, 0.65, 10.25)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box29" type="MeshInstance3D" parent="School"]
+transform = Transform3D(1.6, 0, 0, 0, 1.3, 0, 0, 0, 0.45, 3.4, 0.65, 10.25)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box30" type="MeshInstance3D" parent="School"]
+transform = Transform3D(1.6, 0, 0, 0, 1.3, 0, 0, 0, 0.45, 8.6, 0.65, 10.25)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box31" type="MeshInstance3D" parent="School"]
+transform = Transform3D(1.6, 0, 0, 0, 1.3, 0, 0, 0, 0.45, 10.4, 0.65, 10.25)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Sign7" type="Label3D" parent="School"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 2.7, 10.55)
+pixel_size = 0.005
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "玄関"
+font = ExtResource("font")
+font_size = 80
+
+[node name="Sign8" type="Label3D" parent="School"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18, 2.55, 1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "1年4組"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box32" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 14.4, 1.95, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box33" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 18, 1.95, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box34" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 21.6, 1.95, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box35" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, 12.22, 1.7, 6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box36" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, 13.5, 0.45, 6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk31" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.8, 0, 4.4)
+
+[node name="Desk32" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.8, 0, 8.2)
+
+[node name="Desk33" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.8, 0, 4.4)
+
+[node name="Desk34" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.8, 0, 8.2)
+
+[node name="Desk35" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.8, 0, 4.4)
+
+[node name="Desk36" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.8, 0, 8.2)
+
+[node name="Sign9" type="Label3D" parent="School"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.5, 2.55, 1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "階段"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Wall22" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(16, 0, 0, 0, 1, 0, 0, 0, 0.1, 0, 5.3, -10.8)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall23" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(16, 0, 0, 0, 1, 0, 0, 0, 0.1, 0, 5.3, 10.8)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall24" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 7.2, -24, 5.3, 0)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall25" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 7.2, 24, 5.3, 0)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall26" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(1.7, 0, 0, 0, 1, 0, 0, 0, 0.1, -21.45, 5.3, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall27" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 0.1, -12, 5.3, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall28" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 0.1, 0, 5.3, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall29" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 0.1, 12, 5.3, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall30" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(1.7, 0, 0, 0, 1, 0, 0, 0, 0.1, 21.45, 5.3, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall31" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.2, 0, 0, 0, 1, 0, 0, 0, 0.1, -19.2, 5.3, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall32" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(1.9, 0, 0, 0, 1, 0, 0, 0, 0.1, -9.75, 5.3, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall33" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 0.1, 0, 5.3, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall34" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 0.1, 12, 5.3, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall35" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(1.7, 0, 0, 0, 1, 0, 0, 0, 0.1, 21.45, 5.3, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall36" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, -12, 5.3, -6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall37" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, -12, 5.3, 6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall38" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, 0, 5.3, -6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall39" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, 0, 5.3, 6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall40" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, 12, 5.3, -6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall41" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, 12, 5.3, 6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Sign10" type="Label3D" parent="School"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 6.15, -1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "2年1組"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box37" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -21.6, 5.55, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box38" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -18, 5.55, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box39" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -14.4, 5.55, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box40" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, -23.78, 5.3, -6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box41" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, -22.5, 4.05, -6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk37" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.2, 3.6, -8.2)
+
+[node name="Desk38" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.2, 3.6, -4.4)
+
+[node name="Desk39" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.2, 3.6, -8.2)
+
+[node name="Desk40" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.2, 3.6, -4.4)
+
+[node name="Desk41" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.2, 3.6, -8.2)
+
+[node name="Desk42" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.2, 3.6, -4.4)
+
+[node name="Sign11" type="Label3D" parent="School"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 6.15, -1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "2年2組"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box42" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -9.6, 5.55, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box43" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -6, 5.55, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box44" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -2.4, 5.55, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box45" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, -11.78, 5.3, -6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box46" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, -10.5, 4.05, -6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk43" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 3.6, -8.2)
+
+[node name="Desk44" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 3.6, -4.4)
+
+[node name="Desk45" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 3.6, -8.2)
+
+[node name="Desk46" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 3.6, -4.4)
+
+[node name="Desk47" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 3.6, -8.2)
+
+[node name="Desk48" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 3.6, -4.4)
+
+[node name="Sign12" type="Label3D" parent="School"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 6.15, -1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "2年3組"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box47" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 2.4, 5.55, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box48" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 6, 5.55, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box49" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 9.6, 5.55, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box50" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, 0.22, 5.3, -6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box51" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, 1.5, 4.05, -6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk49" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.8, 3.6, -8.2)
+
+[node name="Desk50" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.8, 3.6, -4.4)
+
+[node name="Desk51" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.8, 3.6, -8.2)
+
+[node name="Desk52" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.8, 3.6, -4.4)
+
+[node name="Desk53" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.8, 3.6, -8.2)
+
+[node name="Desk54" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.8, 3.6, -4.4)
+
+[node name="Sign13" type="Label3D" parent="School"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 6.15, -1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "美術室"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box52" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 14.4, 5.55, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box53" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 18, 5.55, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box54" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 21.6, 5.55, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box55" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, 12.22, 5.3, -6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box56" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, 13.5, 4.05, -6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk55" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.8, 3.6, -8.2)
+
+[node name="Desk56" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.8, 3.6, -4.4)
+
+[node name="Desk57" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.8, 3.6, -8.2)
+
+[node name="Desk58" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.8, 3.6, -4.4)
+
+[node name="Desk59" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.8, 3.6, -8.2)
+
+[node name="Desk60" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.8, 3.6, -4.4)
+
+[node name="Sign14" type="Label3D" parent="School"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 6.15, 1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "2年4組"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box57" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -9.6, 5.55, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box58" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -6, 5.55, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box59" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -2.4, 5.55, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box60" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, -11.78, 5.3, 6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box61" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, -10.5, 4.05, 6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk61" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 3.6, 4.4)
+
+[node name="Desk62" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 3.6, 8.2)
+
+[node name="Desk63" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 3.6, 4.4)
+
+[node name="Desk64" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 3.6, 8.2)
+
+[node name="Desk65" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 3.6, 4.4)
+
+[node name="Desk66" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 3.6, 8.2)
+
+[node name="Sign15" type="Label3D" parent="School"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 6.15, 1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "家庭科室"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box62" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 2.4, 5.55, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box63" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 6, 5.55, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box64" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 9.6, 5.55, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box65" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, 0.22, 5.3, 6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box66" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, 1.5, 4.05, 6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk67" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.8, 3.6, 4.4)
+
+[node name="Desk68" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.8, 3.6, 8.2)
+
+[node name="Desk69" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.8, 3.6, 4.4)
+
+[node name="Desk70" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.8, 3.6, 8.2)
+
+[node name="Desk71" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.8, 3.6, 4.4)
+
+[node name="Desk72" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.8, 3.6, 8.2)
+
+[node name="Sign16" type="Label3D" parent="School"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18, 6.15, 1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "視聴覚室"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box67" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 14.4, 5.55, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box68" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 18, 5.55, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box69" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 21.6, 5.55, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box70" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, 12.22, 5.3, 6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box71" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, 13.5, 4.05, 6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk73" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.8, 3.6, 4.4)
+
+[node name="Desk74" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.8, 3.6, 8.2)
+
+[node name="Desk75" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.8, 3.6, 4.4)
+
+[node name="Desk76" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.8, 3.6, 8.2)
+
+[node name="Desk77" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.8, 3.6, 4.4)
+
+[node name="Desk78" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.8, 3.6, 8.2)
+
+[node name="Sign17" type="Label3D" parent="School"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.5, 6.15, 1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "階段"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Wall42" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(16, 0, 0, 0, 1, 0, 0, 0, 0.1, 0, 8.9, -10.8)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall43" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(16, 0, 0, 0, 1, 0, 0, 0, 0.1, 0, 8.9, 10.8)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall44" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 7.2, -24, 8.9, 0)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall45" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 7.2, 24, 8.9, 0)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall46" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(1.7, 0, 0, 0, 1, 0, 0, 0, 0.1, -21.45, 8.9, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall47" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 0.1, -12, 8.9, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall48" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 0.1, 0, 8.9, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall49" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 0.1, 12, 8.9, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall50" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(1.7, 0, 0, 0, 1, 0, 0, 0, 0.1, 21.45, 8.9, -1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall51" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.2, 0, 0, 0, 1, 0, 0, 0, 0.1, -19.2, 8.9, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall52" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(1.9, 0, 0, 0, 1, 0, 0, 0, 0.1, -9.75, 8.9, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall53" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 0.1, 0, 8.9, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall54" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 0.1, 12, 8.9, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall55" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(1.7, 0, 0, 0, 1, 0, 0, 0, 0.1, 21.45, 8.9, 1.8)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall56" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, -12, 8.9, -6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall57" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, -12, 8.9, 6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall58" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, 0, 8.9, -6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall59" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, 0, 8.9, 6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall60" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, 12, 8.9, -6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Wall61" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, 12, 8.9, 6.3)
+tint = Color(0.3, 0.29, 0.27, 1)
+
+[node name="Sign18" type="Label3D" parent="School"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 9.75, -1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "3年1組"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box72" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -21.6, 9.15, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box73" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -18, 9.15, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box74" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -14.4, 9.15, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box75" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, -23.78, 8.9, -6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box76" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, -22.5, 7.65, -6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk79" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.2, 7.2, -8.2)
+
+[node name="Desk80" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.2, 7.2, -4.4)
+
+[node name="Desk81" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.2, 7.2, -8.2)
+
+[node name="Desk82" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.2, 7.2, -4.4)
+
+[node name="Desk83" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.2, 7.2, -8.2)
+
+[node name="Desk84" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.2, 7.2, -4.4)
+
+[node name="Sign19" type="Label3D" parent="School"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 9.75, -1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "3年2組"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box77" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -9.6, 9.15, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box78" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -6, 9.15, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box79" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -2.4, 9.15, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box80" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, -11.78, 8.9, -6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box81" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, -10.5, 7.65, -6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk85" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 7.2, -8.2)
+
+[node name="Desk86" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 7.2, -4.4)
+
+[node name="Desk87" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 7.2, -8.2)
+
+[node name="Desk88" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 7.2, -4.4)
+
+[node name="Desk89" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 7.2, -8.2)
+
+[node name="Desk90" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 7.2, -4.4)
+
+[node name="Sign20" type="Label3D" parent="School"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 9.75, -1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "3年3組"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box82" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 2.4, 9.15, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box83" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 6, 9.15, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box84" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 9.6, 9.15, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box85" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, 0.22, 8.9, -6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box86" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, 1.5, 7.65, -6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk91" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.8, 7.2, -8.2)
+
+[node name="Desk92" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.8, 7.2, -4.4)
+
+[node name="Desk93" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.8, 7.2, -8.2)
+
+[node name="Desk94" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.8, 7.2, -4.4)
+
+[node name="Desk95" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.8, 7.2, -8.2)
+
+[node name="Desk96" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.8, 7.2, -4.4)
+
+[node name="Sign21" type="Label3D" parent="School"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 9.75, -1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "図書室"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box87" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 14.4, 9.15, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box88" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 18, 9.15, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box89" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 21.6, 9.15, -10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box90" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, 12.22, 8.9, -6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box91" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, 13.5, 7.65, -6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk97" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.8, 7.2, -8.2)
+
+[node name="Desk98" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.8, 7.2, -4.4)
+
+[node name="Desk99" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.8, 7.2, -8.2)
+
+[node name="Desk100" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.8, 7.2, -4.4)
+
+[node name="Desk101" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.8, 7.2, -8.2)
+
+[node name="Desk102" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.8, 7.2, -4.4)
+
+[node name="Sign22" type="Label3D" parent="School"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 9.75, 1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "3年4組"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box92" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -9.6, 9.15, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box93" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -6, 9.15, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box94" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, -2.4, 9.15, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box95" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, -11.78, 8.9, 6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box96" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, -10.5, 7.65, 6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk103" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 7.2, 4.4)
+
+[node name="Desk104" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 7.2, 8.2)
+
+[node name="Desk105" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 7.2, 4.4)
+
+[node name="Desk106" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 7.2, 8.2)
+
+[node name="Desk107" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 7.2, 4.4)
+
+[node name="Desk108" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 7.2, 8.2)
+
+[node name="Sign23" type="Label3D" parent="School"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 9.75, 1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "理科室"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box97" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 2.4, 9.15, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box98" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 6, 9.15, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box99" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 9.6, 9.15, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box100" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, 0.22, 8.9, 6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box101" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, 1.5, 7.65, 6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk109" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.8, 7.2, 4.4)
+
+[node name="Desk110" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.8, 7.2, 8.2)
+
+[node name="Desk111" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.8, 7.2, 4.4)
+
+[node name="Desk112" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.8, 7.2, 8.2)
+
+[node name="Desk113" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.8, 7.2, 4.4)
+
+[node name="Desk114" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.8, 7.2, 8.2)
+
+[node name="Sign24" type="Label3D" parent="School"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18, 9.75, 1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "音楽室"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Box102" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 14.4, 9.15, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box103" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 18, 9.15, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box104" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.6, 0, 0, 0, 1.5, 0, 0, 0, 0.08, 21.6, 9.15, 10.58)
+material_override = SubResource("window_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box105" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.08, 0, 0, 0, 1.35, 0, 0, 0, 5.2, 12.22, 8.9, 6.3)
+material_override = SubResource("board_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box106" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.8, 13.5, 7.65, 6.3)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Desk115" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.8, 7.2, 4.4)
+
+[node name="Desk116" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.8, 7.2, 8.2)
+
+[node name="Desk117" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.8, 7.2, 4.4)
+
+[node name="Desk118" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.8, 7.2, 8.2)
+
+[node name="Desk119" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.8, 7.2, 4.4)
+
+[node name="Desk120" parent="School" instance=ExtResource("desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.8, 7.2, 8.2)
+
+[node name="Sign25" type="Label3D" parent="School"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.5, 9.75, 1.55)
+pixel_size = 0.004
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "階段"
+font = ExtResource("font")
+font_size = 64
+
+[node name="Slab1" parent="School" instance=ExtResource("floor")]
+transform = Transform3D(1.0526, 0, 0, 0, 1, 0, 0, 0, 1.1111, 0, -0.1, 9)
+
+[node name="Slab2" parent="School" instance=ExtResource("floor")]
+transform = Transform3D(0.8421, 0, 0, 0, 1, 0, 0, 0, 0.3133, 0, 3.5, -3.75)
+
+[node name="Slab3" parent="School" instance=ExtResource("floor")]
+transform = Transform3D(0.8421, 0, 0, 0, 1, 0, 0, 0, 0.1089, 0, 3.5, 8.35)
+
+[node name="Slab4" parent="School" instance=ExtResource("floor")]
+transform = Transform3D(0.7105, 0, 0, 0, 1, 0, 0, 0, 0.0578, 3.75, 3.5, 4.6)
+
+[node name="Slab5" parent="School" instance=ExtResource("floor")]
+transform = Transform3D(0.8421, 0, 0, 0, 1, 0, 0, 0, 0.3889, 0, 7.1, -2.05)
+
+[node name="Slab6" parent="School" instance=ExtResource("floor")]
+transform = Transform3D(0.8421, 0, 0, 0, 1, 0, 0, 0, 0.0333, 0, 7.1, 10.05)
+
+[node name="Slab7" parent="School" instance=ExtResource("floor")]
+transform = Transform3D(0.0789, 0, 0, 0, 1, 0, 0, 0, 0.0578, -21.75, 7.1, 8)
+
+[node name="Slab8" parent="School" instance=ExtResource("floor")]
+transform = Transform3D(0.6316, 0, 0, 0, 1, 0, 0, 0, 0.0578, 6, 7.1, 8)
+
+[node name="Slab9" parent="School" instance=ExtResource("floor")]
+transform = Transform3D(0.8421, 0, 0, 0, 1, 0, 0, 0, 0.3133, 0, 10.7, -3.75)
+
+[node name="Slab10" parent="School" instance=ExtResource("floor")]
+transform = Transform3D(0.8421, 0, 0, 0, 1, 0, 0, 0, 0.1089, 0, 10.7, 8.35)
+
+[node name="Slab11" parent="School" instance=ExtResource("floor")]
+transform = Transform3D(0.7105, 0, 0, 0, 1, 0, 0, 0, 0.0578, 3.75, 10.7, 4.6)
+
+[node name="Wall62" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(2.5, 0, 0, 0, 0.3235, 0, 0, 0, 0.04, -20.25, 4.15, 3.3)
+tint = Color(0.35, 0.37, 0.42, 1)
+
+[node name="Wall63" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(2.5, 0, 0, 0, 0.3235, 0, 0, 0, 0.04, -20.25, 4.15, 5.9)
+tint = Color(0.35, 0.37, 0.42, 1)
+
+[node name="Wall64" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(2.5, 0, 0, 0, 0.3235, 0, 0, 0, 0.04, -15.75, 7.75, 6.7)
+tint = Color(0.35, 0.37, 0.42, 1)
+
+[node name="Wall65" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(2.5, 0, 0, 0, 0.3235, 0, 0, 0, 0.04, -15.75, 7.75, 9.3)
+tint = Color(0.35, 0.37, 0.42, 1)
+
+[node name="Wall66" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(2.5, 0, 0, 0, 0.3235, 0, 0, 0, 0.04, -20.25, 11.35, 3.3)
+tint = Color(0.35, 0.37, 0.42, 1)
+
+[node name="Wall67" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(2.5, 0, 0, 0, 0.3235, 0, 0, 0, 0.04, -20.25, 11.35, 5.9)
+tint = Color(0.35, 0.37, 0.42, 1)
+
+[node name="StairA" parent="School" instance=ExtResource("staircase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.6)
+
+[node name="StairB" parent="School" instance=ExtResource("staircase")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -36, 3.6, 8)
+
+[node name="SignUp" parent="School/StairB"]
+text = "↑ 3階"
+
+[node name="SignDown" parent="School/StairB"]
+text = "↓ 2階"
+
+[node name="StairC" parent="School" instance=ExtResource("staircase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 4.6)
+
+[node name="SignUp" parent="School/StairC"]
+text = "↑ 屋上"
+
+[node name="SignDown" parent="School/StairC"]
+text = "↓ 3階"
+
+[node name="Wall68" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(16, 0, 0, 0, 0.3676, 0, 0, 0, 0.04, 0, 11.425, -10.8)
+tint = Color(0.3, 0.32, 0.36, 1)
+
+[node name="Wall69" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(16, 0, 0, 0, 0.3676, 0, 0, 0, 0.04, 0, 11.425, 10.8)
+tint = Color(0.3, 0.32, 0.36, 1)
+
+[node name="Wall70" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.04, 0, 0, 0, 0.3676, 0, 0, 0, 7.2, -24, 11.425, 0)
+tint = Color(0.3, 0.32, 0.36, 1)
+
+[node name="Wall71" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.04, 0, 0, 0, 0.3676, 0, 0, 0, 7.2, 24, 11.425, 0)
+tint = Color(0.3, 0.32, 0.36, 1)
+
+[node name="Wall72" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(2.7, 0, 0, 0, 1, 0, 0, 0, 0.1, -19.95, 12.5, 1.8)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall73" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.1, -13.05, 12.5, 1.8)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall74" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, -12, 12.5, 6.3)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall75" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(4, 0, 0, 0, 1, 0, 0, 0, 0.1, -18, 12.5, 10.8)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Wall76" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 1, 0, 0, 0, 3, -24, 12.5, 6.3)
+tint = Color(0.34, 0.31, 0.28, 1)
+
+[node name="Slab12" parent="School" instance=ExtResource("floor")]
+transform = Transform3D(0.2211, 0, 0, 0, 1, 0, 0, 0, 0.2133, -18, 14.2, 6.3)
+
+[node name="Sign26" type="Label3D" parent="School"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 13.4, 1.55)
+pixel_size = 0.005
+modulate = Color(0.92, 0.9, 0.82, 1)
+text = "屋上"
+font = ExtResource("font")
+font_size = 80
+
+[node name="Cyl1" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.18, 0, 0, 0, 2.2, 0, 0, 0, 0.18, 16.8, 11.9, -7.2)
+material_override = SubResource("metal_mat")
+mesh = SubResource("cyl")
+
+[node name="Cyl2" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.18, 0, 0, 0, 2.2, 0, 0, 0, 0.18, 19.2, 11.9, -7.2)
+material_override = SubResource("metal_mat")
+mesh = SubResource("cyl")
+
+[node name="Cyl3" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.18, 0, 0, 0, 2.2, 0, 0, 0, 0.18, 16.8, 11.9, -4.8)
+material_override = SubResource("metal_mat")
+mesh = SubResource("cyl")
+
+[node name="Cyl4" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.18, 0, 0, 0, 2.2, 0, 0, 0, 0.18, 19.2, 11.9, -4.8)
+material_override = SubResource("metal_mat")
+mesh = SubResource("cyl")
+
+[node name="Cyl5" type="MeshInstance3D" parent="School"]
+transform = Transform3D(3.4, 0, 0, 0, 1.9, 0, 0, 0, 3.4, 18, 13.9, -6)
+material_override = SubResource("tank_mat")
+mesh = SubResource("cyl")
+
+[node name="Cyl6" type="MeshInstance3D" parent="School"]
+transform = Transform3D(3.7, 0, 0, 0, 0.7, 0, 0, 0, 3.7, 18, 15.15, -6)
+material_override = SubResource("metal_mat")
+mesh = SubResource("cyl")
+
+[node name="Box107" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.2, 0, 0, 0, 1, 0, 0, 0, 1.2, 2, 11.3, -8.5)
+material_override = SubResource("metal_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box108" type="MeshInstance3D" parent="School"]
+transform = Transform3D(1.6, 0, 0, 0, 0.8, 0, 0, 0, 1, -4, 11.2, 8.8)
+material_override = SubResource("metal_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box109" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.4, 0, 0, 0, 0.12, 0, 0, 0, 0.6, 10, 11.05, 6.5)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box110" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.2, 0, 0, 0, 0.24, 0, 0, 0, 0.5, 10, 10.92, 6.5)
+material_override = SubResource("metal_mat")
+mesh = SubResource("unit_box")
+
+[node name="Wall77" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(6.7667, 0, 0, 0, 0.5, 0, 0, 0, 0.1, -13.85, 0.85, 28)
+tint = Color(0.3, 0.32, 0.36, 1)
+
+[node name="Wall78" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(6.7667, 0, 0, 0, 0.5, 0, 0, 0, 0.1, 13.85, 0.85, 28)
+tint = Color(0.3, 0.32, 0.36, 1)
+
+[node name="Wall79" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 0.5, 0, 0, 0, 5.7333, -24, 0.85, 19.4)
+tint = Color(0.3, 0.32, 0.36, 1)
+
+[node name="Wall80" parent="School" instance=ExtResource("wall")]
+transform = Transform3D(0.1, 0, 0, 0, 0.5, 0, 0, 0, 5.7333, 24, 0.85, 19.4)
+tint = Color(0.3, 0.32, 0.36, 1)
+
+[node name="Cyl7" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.45, 0, 0, 0, 2.8, 0, 0, 0, 0.45, -18, 1.4, 16)
+material_override = SubResource("trunk_mat")
+mesh = SubResource("cyl")
+
+[node name="Sph1" type="MeshInstance3D" parent="School"]
+transform = Transform3D(3.4, 0, 0, 0, 3, 0, 0, 0, 3.4, -18, 3.9, 16)
+material_override = SubResource("leaf_mat")
+mesh = SubResource("sphere")
+
+[node name="Cyl8" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.45, 0, 0, 0, 2.8, 0, 0, 0, 0.45, -18, 1.4, 24)
+material_override = SubResource("trunk_mat")
+mesh = SubResource("cyl")
+
+[node name="Sph2" type="MeshInstance3D" parent="School"]
+transform = Transform3D(3.4, 0, 0, 0, 3, 0, 0, 0, 3.4, -18, 3.9, 24)
+material_override = SubResource("leaf_mat")
+mesh = SubResource("sphere")
+
+[node name="Cyl9" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.45, 0, 0, 0, 2.8, 0, 0, 0, 0.45, 18, 1.4, 16)
+material_override = SubResource("trunk_mat")
+mesh = SubResource("cyl")
+
+[node name="Sph3" type="MeshInstance3D" parent="School"]
+transform = Transform3D(3.4, 0, 0, 0, 3, 0, 0, 0, 3.4, 18, 3.9, 16)
+material_override = SubResource("leaf_mat")
+mesh = SubResource("sphere")
+
+[node name="Cyl10" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.45, 0, 0, 0, 2.8, 0, 0, 0, 0.45, 18, 1.4, 24)
+material_override = SubResource("trunk_mat")
+mesh = SubResource("cyl")
+
+[node name="Sph4" type="MeshInstance3D" parent="School"]
+transform = Transform3D(3.4, 0, 0, 0, 3, 0, 0, 0, 3.4, 18, 3.9, 24)
+material_override = SubResource("leaf_mat")
+mesh = SubResource("sphere")
+
+[node name="Cyl11" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.45, 0, 0, 0, 2.8, 0, 0, 0, 0.45, -10, 1.4, 25)
+material_override = SubResource("trunk_mat")
+mesh = SubResource("cyl")
+
+[node name="Sph5" type="MeshInstance3D" parent="School"]
+transform = Transform3D(3.4, 0, 0, 0, 3, 0, 0, 0, 3.4, -10, 3.9, 25)
+material_override = SubResource("leaf_mat")
+mesh = SubResource("sphere")
+
+[node name="Cyl12" type="MeshInstance3D" parent="School"]
+transform = Transform3D(0.45, 0, 0, 0, 2.8, 0, 0, 0, 0.45, 12, 1.4, 25)
+material_override = SubResource("trunk_mat")
+mesh = SubResource("cyl")
+
+[node name="Sph6" type="MeshInstance3D" parent="School"]
+transform = Transform3D(3.4, 0, 0, 0, 3, 0, 0, 0, 3.4, 12, 3.9, 25)
+material_override = SubResource("leaf_mat")
+mesh = SubResource("sphere")
+
+[node name="Box111" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.4, 0, 0, 0, 0.12, 0, 0, 0, 0.6, -6, 0.25, 18)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box112" type="MeshInstance3D" parent="School"]
+transform = Transform3D(2.4, 0, 0, 0, 0.12, 0, 0, 0, 0.6, 14, 0.25, 20)
+material_override = SubResource("locker_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box113" type="MeshInstance3D" parent="School"]
+transform = Transform3D(48, 0, 0, 0, 0.04, 0, 0, 0, 14.1, 0, 10.82, -3.75)
+material_override = SubResource("roof_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box114" type="MeshInstance3D" parent="School"]
+transform = Transform3D(48, 0, 0, 0, 0.04, 0, 0, 0, 4.9, 0, 10.82, 8.35)
+material_override = SubResource("roof_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box115" type="MeshInstance3D" parent="School"]
+transform = Transform3D(40.5, 0, 0, 0, 0.04, 0, 0, 0, 2.6, 3.75, 10.82, 4.6)
+material_override = SubResource("roof_mat")
+mesh = SubResource("unit_box")
+
+[node name="Box116" type="MeshInstance3D" parent="School"]
+transform = Transform3D(48, 0, 0, 0, 0.04, 0, 0, 0, 17.2, 0, 0.02, 19.4)
+material_override = SubResource("yard_mat")
+mesh = SubResource("unit_box")
+
+[node name="CeilingLights" type="Node3D" parent="School"]
+
+[node name="CeilLight0" type="OmniLight3D" parent="School/CeilingLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 3, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 0.3
+omni_range = 8.5
+
+[node name="CeilLight1" type="OmniLight3D" parent="School/CeilingLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 0.3
+omni_range = 8.5
+
+[node name="CeilLight2" type="OmniLight3D" parent="School/CeilingLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 3, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 0.3
+omni_range = 8.5
+
+[node name="CeilLight3" type="OmniLight3D" parent="School/CeilingLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 6.6, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 0.3
+omni_range = 8.5
+
+[node name="CeilLight4" type="OmniLight3D" parent="School/CeilingLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 0.3
+omni_range = 8.5
+
+[node name="CeilLight5" type="OmniLight3D" parent="School/CeilingLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 6.6, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 0.3
+omni_range = 8.5
+
+[node name="CeilLight6" type="OmniLight3D" parent="School/CeilingLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 10.2, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 0.3
+omni_range = 8.5
+
+[node name="CeilLight7" type="OmniLight3D" parent="School/CeilingLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.2, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 0.3
+omni_range = 8.5
+
+[node name="CeilLight8" type="OmniLight3D" parent="School/CeilingLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 10.2, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 0.3
+omni_range = 8.5
 
 [node name="Markers" type="Node3D" parent="."]
 
 [node name="PlayerStart" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 0, -18.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 10.8, 0)
 
-[node name="KeySpawn" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 3.6, -18.0)
+[node name="GateSpawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 28)
 
 [node name="ChaserSpawn" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 0, 18.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -6)
 
-[node name="ExitSpawn" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 0, 18.0)
+[node name="Fragment1Spawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 10.8, -8.8)
 
-[node name="StairBottom" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 0, 18.0)
+[node name="Fragment2Spawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 7.2, -8.8)
 
-[node name="StairTop" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 3.6, 18.0)
+[node name="Fragment3Spawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.6, 8.8)
+
+[node name="Fragment4Spawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -8.8)
 
 [node name="Battery1Spawn" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 0, -18.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 7.2, 0)
 
 [node name="Battery2Spawn" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 3.6, -18.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.6, -8.8)
 
 [node name="Battery3Spawn" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 0, 12.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 8.8)
 
 [node name="Drink1Spawn" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 3.6, 12.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 3.6, -8.8)
 
 [node name="Drink2Spawn" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 0, 12.0)
-
-[node name="Memo1Spawn" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, -12.0)
-
-[node name="Memo2Spawn" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 3.6, 12.0)
-
-[node name="Memo3Spawn" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 3.6, 0.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 3.2)
 
 [node name="Player" parent="." instance=ExtResource("player")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -24.0, 0, -18.0)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8, 10.8, 0)
+flashlight_energy = 2.2
 
 [node name="Chaser" parent="." instance=ExtResource("chaser")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 0, 18.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -6)
+visible = false
 
-[node name="KeyItem" parent="." instance=ExtResource("key")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 4.6, -18.0)
-
-[node name="ExitDoor" parent="." instance=ExtResource("exit")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 0, 18.0)
+[node name="SchoolGate" parent="." instance=ExtResource("gate")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 28)
 
 [node name="Items" type="Node3D" parent="."]
 
 [node name="Battery1" parent="Items" instance=ExtResource("item_battery")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 0.35, -18.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 7.55, 0)
 
 [node name="Battery2" parent="Items" instance=ExtResource("item_battery")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 3.95, -18.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.95, -8.8)
 
 [node name="Battery3" parent="Items" instance=ExtResource("item_battery")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 0.35, 12.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.35, 8.8)
 
 [node name="Drink1" parent="Items" instance=ExtResource("item_drink")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 3.95, 12.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 3.95, -8.8)
 
 [node name="Drink2" parent="Items" instance=ExtResource("item_drink")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 0.35, 12.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.35, 3.2)
 
-[node name="Memo1" parent="Items" instance=ExtResource("item_memo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0.35, -12.0)
-memo_title = "謎のメモ1"
-memo_body = "鍵は2階の奥。出口は1階。\n階段は一番奥の左手。\n――先生はそう言って笑った。\nでも、あの音は笑い声じゃなかった。"
+[node name="Fragment1" parent="Items" instance=ExtResource("item_memo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 11.15, -8.8)
+display_name = "日記の破片"
+description = "破れた日記の1ページ。メニューで本文が読める。"
+memo_title = "日記の破片1"
+memo_body = "――屋上は、夕日がいちばん長く残る場所。\nこ……づ……き……と、フェンス越しに呼ぶ声がした気がした。\n気のせいだと言い聞かせて、振り返らなかった。"
 
-[node name="Memo2" parent="Items" instance=ExtResource("item_memo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 3.95, 12.0)
-memo_title = "謎のメモ2"
-memo_body = "2階まで来たなら、もう半分。\n鍵は反対側の奥の教室。\n戻る階段は一つだけ。\n追いつかれる前に走れ。"
+[node name="Fragment2" parent="Items" instance=ExtResource("item_memo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 7.55, -8.8)
+display_name = "日記の破片"
+description = "破れた日記の1ページ。メニューで本文が読める。"
+memo_title = "日記の破片2"
+memo_body = "図書室の本は、誰も読んでいないのにページだけが減っていく。\n「こ……づ……き……」\nあの名前を書いたのは、私のはずなのに思い出せない。"
 
-[node name="Memo3" parent="Items" instance=ExtResource("item_memo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 3.95, 0.0)
-memo_title = "謎のメモ3"
-memo_body = "赤い目が見えたら、走れ。\n息が続く限り走れ。\n止まって振り返るな。――先に逃げた誰かより"
+[node name="Fragment3" parent="Items" instance=ExtResource("item_memo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.95, 8.8)
+display_name = "日記の破片"
+description = "破れた日記の1ページ。メニューで本文が読める。"
+memo_title = "日記の破片3"
+memo_body = "放課後の校舎は、昼間と音が違う。\n生徒たちは笑っているのに、誰も私を見ていない。\nまるで、私だけがここにいないみたいに。"
+
+[node name="Fragment4" parent="Items" instance=ExtResource("item_memo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.35, -8.8)
+display_name = "日記の破片"
+description = "破れた日記の1ページ。メニューで本文が読める。"
+memo_title = "日記の破片4"
+memo_body = "正門は今日も開かなかった。\n帰り道は覚えているのに、門の向こうだけが思い出せない。\nこ……づ……き……、迎えに来て。"
+
+[node name="Students" type="Node3D" parent="."]
+
+[node name="Student1" parent="Students" instance=ExtResource("student")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 7.2, 0)
+dialogue = "生徒「……あれ。今日、屋上に誰かいたっけ」"
+patrol_a = Vector3(-9, 7.2, 0)
+patrol_b = Vector3(20, 7.2, 0)
+
+[node name="Student2" parent="Students" instance=ExtResource("student")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 7.2, -9.6)
+dialogue = "生徒「夕日の色、昨日とおんなじだね」"
+
+[node name="Student3" parent="Students" instance=ExtResource("student")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 3.6, 0.7)
+dialogue = "生徒「……ねえ、今、何時だと思う？」"
+patrol_a = Vector3(20, 3.6, 0.7)
+patrol_b = Vector3(-9, 3.6, 0.7)
+
+[node name="Student4" parent="Students" instance=ExtResource("student")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 3.6, 5.2)
+dialogue = "生徒「この教室、放課後はいつも静かで好き」"
+
+[node name="Student5" parent="Students" instance=ExtResource("student")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8.5, 3.6, -0.7)
+dialogue = "生徒「……うん、うん。それでね」"
+
+[node name="Student6" parent="Students" instance=ExtResource("student")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.3, 3.6, -0.7)
+dialogue = "生徒「……だから、昨日も同じ話をしたんだよ」"
+
+[node name="Student7" parent="Students" instance=ExtResource("student")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.6, 0, 7.5)
+dialogue = "生徒「正門、今日は開かない日なんだって」"
+
+[node name="Student8" parent="Students" instance=ExtResource("student")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0, -0.7)
+dialogue = "生徒「……あ、ごめん。ぶつかりそうだった」"
+patrol_a = Vector3(-9, 0, -0.7)
+patrol_b = Vector3(20, 0, -0.7)
+
+[node name="Student9" parent="Students" instance=ExtResource("student")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 18, 0, -4.2)
+dialogue = "生徒「職員室の先生、まだ帰ってないみたい」"
 
 [node name="HUD" parent="." instance=ExtResource("hud")]

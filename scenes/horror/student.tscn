@@ -1,0 +1,100 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/horror/student.gd" id="student_gd"]
+
+[sub_resource type="CapsuleShape3D" id="cap"]
+radius = 0.32
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="uniform_mat"]
+albedo_color = Color(0.08, 0.1, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="skin_mat"]
+albedo_color = Color(0.72, 0.58, 0.46, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="hair_mat"]
+albedo_color = Color(0.08, 0.06, 0.07, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="ribbon_mat"]
+albedo_color = Color(0.55, 0.1, 0.14, 1)
+roughness = 0.8
+
+[sub_resource type="CapsuleMesh" id="torso_mesh"]
+radius = 0.21
+height = 0.75
+
+[sub_resource type="CylinderMesh" id="skirt_mesh"]
+top_radius = 0.17
+bottom_radius = 0.31
+height = 0.45
+
+[sub_resource type="CylinderMesh" id="limb_mesh"]
+top_radius = 0.055
+bottom_radius = 0.05
+height = 0.62
+
+[sub_resource type="SphereMesh" id="head_mesh"]
+radius = 0.17
+height = 0.34
+
+[sub_resource type="BoxMesh" id="ribbon_mesh"]
+size = Vector3(0.16, 0.1, 0.05)
+
+[node name="Student" type="CharacterBody3D"]
+script = ExtResource("student_gd")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("cap")
+
+[node name="Dummy" type="Node3D" parent="."]
+
+[node name="LegL" type="MeshInstance3D" parent="Dummy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.33, 0)
+material_override = SubResource("skin_mat")
+mesh = SubResource("limb_mesh")
+
+[node name="LegR" type="MeshInstance3D" parent="Dummy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.33, 0)
+material_override = SubResource("skin_mat")
+mesh = SubResource("limb_mesh")
+
+[node name="Skirt" type="MeshInstance3D" parent="Dummy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+material_override = SubResource("uniform_mat")
+mesh = SubResource("skirt_mesh")
+
+[node name="Torso" type="MeshInstance3D" parent="Dummy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
+material_override = SubResource("uniform_mat")
+mesh = SubResource("torso_mesh")
+
+[node name="ArmL" type="MeshInstance3D" parent="Dummy"]
+transform = Transform3D(0.98, 0.2, 0, -0.2, 0.98, 0, 0, 0, 1, -0.27, 1.18, 0)
+material_override = SubResource("uniform_mat")
+mesh = SubResource("limb_mesh")
+
+[node name="ArmR" type="MeshInstance3D" parent="Dummy"]
+transform = Transform3D(0.98, -0.2, 0, 0.2, 0.98, 0, 0, 0, 1, 0.27, 1.18, 0)
+material_override = SubResource("uniform_mat")
+mesh = SubResource("limb_mesh")
+
+[node name="Head" type="MeshInstance3D" parent="Dummy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, 0)
+material_override = SubResource("skin_mat")
+mesh = SubResource("head_mesh")
+
+[node name="Hair" type="MeshInstance3D" parent="Dummy"]
+transform = Transform3D(1.05, 0, 0, 0, 1.15, 0, 0, 0, 1.05, 0, 1.72, 0.045)
+material_override = SubResource("hair_mat")
+mesh = SubResource("head_mesh")
+
+[node name="Ribbon" type="MeshInstance3D" parent="Dummy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, -0.2)
+material_override = SubResource("ribbon_mat")
+mesh = SubResource("ribbon_mesh")
+
+[node name="ModelSlot" type="Node3D" parent="."]

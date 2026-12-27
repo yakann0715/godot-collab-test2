@@ -1,0 +1,163 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/horror/school_gate.gd" id="gate_gd"]
+[ext_resource type="FontFile" path="res://assets/fonts/MPLUS1p-Regular.ttf" id="font"]
+
+[sub_resource type="StandardMaterial3D" id="stone_mat"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="iron_mat"]
+albedo_color = Color(0.16, 0.17, 0.2, 1)
+roughness = 0.45
+metallic = 0.7
+
+[sub_resource type="BoxMesh" id="pillar_mesh"]
+size = Vector3(0.8, 3.3, 0.8)
+
+[sub_resource type="BoxMesh" id="cap_mesh"]
+size = Vector3(1.05, 0.22, 1.05)
+
+[sub_resource type="BoxMesh" id="bar_mesh"]
+size = Vector3(0.07, 2.6, 0.07)
+
+[sub_resource type="BoxMesh" id="rail_mesh"]
+size = Vector3(6.0, 0.1, 0.08)
+
+[sub_resource type="BoxShape3D" id="block_shape"]
+size = Vector3(7.2, 2.8, 0.4)
+
+[node name="SchoolGate" type="Node3D"]
+script = ExtResource("gate_gd")
+
+[node name="Block" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Block"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("block_shape")
+
+[node name="PillarL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 1.65, 0)
+material_override = SubResource("stone_mat")
+mesh = SubResource("pillar_mesh")
+
+[node name="PillarR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.65, 0)
+material_override = SubResource("stone_mat")
+mesh = SubResource("pillar_mesh")
+
+[node name="CapL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 3.4, 0)
+material_override = SubResource("stone_mat")
+mesh = SubResource("cap_mesh")
+
+[node name="CapR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 3.4, 0)
+material_override = SubResource("stone_mat")
+mesh = SubResource("cap_mesh")
+
+[node name="Bars" type="Node3D" parent="."]
+
+[node name="Bar0" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.80, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar1" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.40, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar2" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.00, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar3" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.60, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar4" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.20, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar5" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.80, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar6" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.40, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar7" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar8" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.40, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar9" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.80, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar10" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.20, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar11" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.60, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar12" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.00, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar13" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.40, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="Bar14" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.80, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("bar_mesh")
+
+[node name="RailTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("rail_mesh")
+
+[node name="RailMid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("rail_mesh")
+
+[node name="RailBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+material_override = SubResource("iron_mat")
+mesh = SubResource("rail_mesh")
+
+[node name="GateLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -0.35)
+pixel_size = 0.006
+modulate = Color(0.9, 0.85, 0.75, 1)
+text = "正門"
+font = ExtResource("font")
+font_size = 96
+
+[node name="GateLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, -1.2)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 0.9
+omni_range = 7.0

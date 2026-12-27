@@ -65,7 +65,7 @@ offset_bottom = -96
 focus_mode = 0
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 26
-text = "3Dホラー 暗闇脱出"
+text = "3Dホラー 暗闇脱出（学校編）"
 
 [node name="SniperButton" type="Button" parent="MenuLayer"]
 anchor_left = 0.5

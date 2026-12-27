@@ -1,30 +1,27 @@
 extends Node3D
-## 3D探索パート本体。迷路・配置・HUDの見た目は horror_world.tscn 側、
-## ここは進行ロジック（追跡者開始、鍵、出口、接近演出、入力振り分け、一時停止）。
-## 迷路マップ文字列は経路探索用。壁の配置はシーン側と一致させること。
+## 3D探索パート本体（学校編）。校舎・配置・HUDの見た目は horror_world.tscn 側、
+## ここは進行ロジック（日記の破片、正門、生徒との会話、入力振り分け、一時停止）。
+## 追跡者は現段階では未登場。出すタイミングが決まったら chaser_enabled を
+## true にし、学校用の経路探索（find_path）を実装して有効化する。
 
 signal game_finished(clear: bool)
 
-@export var cell_size := 3.0
-@export var cols := 19
-@export var rows := 15
+@export var chaser_enabled := false  # 追跡者を出すかどうか（学校編では未登場）
 @export var chaser_start_delay := 6.0
 @export var danger_range := 10.0
 @export var danger_max_alpha := 0.38
 @export var flicker_distance := 6.5
-@export var exit_warn_interval := 2.6
+@export var gate_warn_interval := 3.0
 @export var touch_look_sensitivity := 0.005
 @export var touch_look_max_delta := 80.0
 @export var stick_zone_ratio := 0.4
 @export var battery_boost_duration := 20.0
-@export var floor_height := 3.6  # 2階の床の高さ（1階は0）
-@export var stair_bottom_cell := Vector2i(1, 13)  # 1階 階段の下
-@export var stair_top_cell := Vector2i(4, 13)  # 2階 階段の上（踊り場）
+@export var floor_height := 3.6  # 1フロアの高さ（1階=0, 2階=3.6, 3階=7.2, 屋上=10.8）
 
 ## デバッグ用 明るさ切替（メニューのトグル）。通常値はシーンの Environment と一致させる。
 @export_group("デバッグ明るさ")
-@export var normal_ambient_color := Color(0.16, 0.17, 0.21)
-@export_range(0.0, 4.0, 0.01) var normal_ambient_energy := 0.55
+@export var normal_ambient_color := Color(0.38, 0.3, 0.32)
+@export_range(0.0, 4.0, 0.01) var normal_ambient_energy := 0.45
 @export var bright_ambient_color := Color(0.75, 0.78, 0.85)
 @export_range(0.0, 4.0, 0.01) var bright_ambient_energy := 1.6
 @export var dark_ambient_color := Color(0.16, 0.17, 0.21)
@@ -34,60 +31,22 @@ signal game_finished(clear: bool)
 const ITEM_DEFS := {
 	"battery": {"usable": true, "icon": "res://assets/images/item_battery.png"},
 	"drink": {"usable": true, "icon": "res://assets/images/item_drink.png"},
-	"memo": {"usable": false, "icon": "res://assets/images/item_memo.png"},
-	"key": {"usable": false, "icon": "res://assets/images/item_key.png"},
+	"diary": {"usable": false, "icon": "res://assets/images/item_diary.png"},
+	"frag": {"usable": false, "icon": "res://assets/images/item_memo.png"},
 }
 const ITEM_BUTTONS := {
-	"battery": "BatteryButton", "drink": "DrinkButton",
-	"memo1": "Memo1Button", "memo2": "Memo2Button", "memo3": "Memo3Button",
-	"key": "KeyButton",
+	"battery": "BatteryButton", "drink": "DrinkButton", "diary": "DiaryButton",
+	"frag1": "Frag1Button", "frag2": "Frag2Button",
+	"frag3": "Frag3Button", "frag4": "Frag4Button",
 }
-const KEY_NAME := "出口の鍵"
-const KEY_DESC := "出口のドアを開ける鍵。持っているだけでよい。"
+const DIARY_TITLE := "日記の破れた紙"
+const DIARY_BODY := "――こ……づ……き……\n\nその名前のところだけ、紙が破れて読めない。\n目覚めたとき、手に握っていた日記の1ページ。\n誰の日記なのかも、自分の名前も、思い出せない。"
+const FRAGMENT_TOTAL := 4
 
-const MAP: Array[String] = [
-	"###################",
-	"#S....#.......#...#",
-	"#.##..#..###..#.#.#",
-	"#..#.....#....#.#.#",
-	"#..#.###.#.####.#.#",
-	"#....#...#......#.#",
-	"####.#.#####.##.#.#",
-	"#......#...#....#.#",
-	"#.######.#.######.#",
-	"#.#......#......#.#",
-	"#.#.##########..#.#",
-	"#.#..........#..#.#",
-	"#.####.#####.#.##.#",
-	"#....#.....C....E.#",
-	"###################",
-]
-
-## 2階の迷路マップ。壁配置はシーン側（Maze2/Walls2）と一致させること。
-## (1..3,13) は階段の吹き抜け、(4,13) は踊り場、K は鍵の位置。
-const MAP2: Array[String] = [
-	"###################",
-	"#....#......#....K#",
-	"#.##.#.####.#.###.#",
-	"#..#...#....#...#.#",
-	"#.####.#.######.#.#",
-	"#......#......#...#",
-	"#.##########.####.#",
-	"#....#.......#....#",
-	"####.#.#####.#.##.#",
-	"#....#.....#.#....#",
-	"#.########.#.####.#",
-	"#......#...#......#",
-	"###....#.#####.##.#",
-	"####T..........#..#",
-	"###################",
-]
-
-var _has_key := false
 var _finished := false
 var _chaser_on := false
 var _elapsed := 0.0
-var _exit_warn := 0.0
+var _gate_warn := 0.0
 var _flicker_t := 0.0
 var _msg_t := 0.0
 var _touch_mode := false
@@ -101,17 +60,18 @@ var _environment: Environment
 var _counts := {"battery": 0, "drink": 0}
 var _item_defs := {}  # item_id -> {name, desc}（拾った床アイテムから記録）
 var _memos := {}  # memo_title -> 本文
-var _selected := "battery"
+var _selected := "diary"
 var _floor_items: Array = []
 var _near_item: Node3D = null
+var _near_student: Node3D = null
+var _students: Array = []
+var _fragments := 0
 var _ev_log: Array[String] = []
-var _astar: AStar3D
 
 @onready var _player: CharacterBody3D = $Player
 @onready var _chaser: CharacterBody3D = $Chaser
-@onready var _key_node: Node3D = $KeyItem
-@onready var _exit: Node3D = $ExitDoor
-@onready var _ceil_lights: Array = $Maze/CeilingLights.get_children()
+@onready var _gate: Node3D = $SchoolGate
+@onready var _ceil_lights: Array = $School/CeilingLights.get_children()
 @onready var _danger: ColorRect = $HUD/Danger
 @onready var _objective: Label = $HUD/ObjectiveLabel
 @onready var _msg: Label = $HUD/MessageLabel
@@ -129,78 +89,21 @@ var _astar: AStar3D
 @onready var _world_environment: WorldEnvironment = $WorldEnvironment
 
 
-func cell_to_world(cx: int, cz: int, floor_idx: int = 0) -> Vector3:
-	return Vector3((float(cx) - cols / 2.0 + 0.5) * cell_size,
-		floor_height * float(floor_idx),
-		(float(cz) - rows / 2.0 + 0.5) * cell_size)
-
-
-## 位置がどちらの階か（0=1階, 1=2階）。階段の途中は高さの半分で分ける。
+## 位置がどの層か（0=1階, 1=2階, 2=3階, 3=屋上）。
 func floor_of(pos: Vector3) -> int:
-	return 1 if pos.y > floor_height * 0.5 else 0
+	return clampi(int(round(pos.y / floor_height)), 0, 3)
 
 
-## 階段の吹き抜け範囲（上り下りの途中）かどうか。
+## 階段室（南西の吹き抜け）の中かどうか。追跡者有効化時の経路探索で使う。
 func is_in_stair_zone(pos: Vector3) -> bool:
-	var b := cell_to_world(stair_bottom_cell.x, stair_bottom_cell.y)
-	var top := cell_to_world(stair_top_cell.x, stair_top_cell.y)
-	return pos.x > b.x - cell_size * 0.5 and pos.x < top.x + cell_size * 0.5 \
-		and absf(pos.z - b.z) < cell_size * 0.5 \
-		and pos.y > 0.3 and pos.y < floor_height - 0.3
+	return pos.x > -24.0 and pos.x < -12.0 and pos.z > 1.8 and pos.z < 10.8
 
 
-func _node_id(floor_idx: int, cx: int, cz: int) -> int:
-	return floor_idx * 1000 + cz * cols + cx
-
-
-## 2フロア分の経路探索グラフを作る。階段は1階の下セルと2階の踊り場セルを結ぶ。
-func _build_astar() -> void:
-	_astar = AStar3D.new()
-	var maps := [MAP, MAP2]
-	for f in 2:
-		for cz in rows:
-			for cx in cols:
-				if maps[f][cz][cx] == "#":
-					continue
-				# 階段のスロープ／吹き抜けにかかるセルはノードにしない
-				if f == 0 and cz == stair_bottom_cell.y and cx > stair_bottom_cell.x and cx <= stair_top_cell.x:
-					continue
-				if f == 1 and cz == stair_top_cell.y and cx >= stair_bottom_cell.x and cx < stair_top_cell.x:
-					continue
-				_astar.add_point(_node_id(f, cx, cz), cell_to_world(cx, cz, f))
-	for f in 2:
-		for cz in rows:
-			for cx in cols:
-				var id := _node_id(f, cx, cz)
-				if not _astar.has_point(id):
-					continue
-				for d in [Vector2i(1, 0), Vector2i(0, 1)]:
-					var n: Vector2i = Vector2i(cx, cz) + d
-					if n.x < cols and n.y < rows and _astar.has_point(_node_id(f, n.x, n.y)):
-						_astar.connect_points(id, _node_id(f, n.x, n.y))
-	_astar.connect_points(
-		_node_id(0, stair_bottom_cell.x, stair_bottom_cell.y),
-		_node_id(1, stair_top_cell.x, stair_top_cell.y))
-
-
-## from から to への経路（ワールド座標のウェイポイント列）。階をまたいでもよい。
-func find_path(from_pos: Vector3, to_pos: Vector3) -> Array[Vector3]:
+## 追跡者用の経路探索。学校編では追跡者未登場のため未実装。
+## 有効化するタイミングで、校舎（廊下・教室・階段）用のグラフをここに作る。
+func find_path(_from_pos: Vector3, _to_pos: Vector3) -> Array[Vector3]:
 	var result: Array[Vector3] = []
-	if _astar == null:
-		return result
-	var from_id := _astar.get_closest_point(from_pos)
-	var to_id := _astar.get_closest_point(to_pos)
-	if from_id < 0 or to_id < 0:
-		return result
-	for id in _astar.get_id_path(from_id, to_id):
-		result.append(_astar.get_point_position(id))
 	return result
-
-
-func world_to_cell(p: Vector3) -> Vector2i:
-	var cx := clampi(int(floor(p.x / cell_size + cols / 2.0)), 0, cols - 1)
-	var cz := clampi(int(floor(p.z / cell_size + rows / 2.0)), 0, rows - 1)
-	return Vector2i(cx, cz)
 
 
 func _ready() -> void:
@@ -208,7 +111,7 @@ func _ready() -> void:
 	# 一時停止可能にしておく。これをしないと子が ALWAYS を継承してしまい、
 	# メニューを開いても追跡者やタイマーが動き続ける（過去の不具合）。
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for child_name in ["Maze", "Maze2", "Player", "Chaser", "KeyItem", "ExitDoor", "Items", "HUD"]:
+	for child_name in ["School", "Player", "Chaser", "SchoolGate", "Items", "Students", "HUD"]:
 		var child := get_node_or_null(child_name)
 		if child != null:
 			child.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -217,16 +120,20 @@ func _ready() -> void:
 	_environment = _world_environment.environment.duplicate()
 	_world_environment.environment = _environment
 	_apply_debug_brightness()
-	_build_astar()
-	_chaser.setup(self, _player)
-	_chaser.caught.connect(func() -> void: _finish(false))
+	_chaser.visible = chaser_enabled
+	_chaser.active = false
+	if chaser_enabled:
+		_chaser.setup(self, _player)
+		_chaser.caught.connect(func() -> void: _finish(false))
 	_light_btn.pressed.connect(func() -> void: _player.toggle_flashlight())
 	_sprint_btn.button_down.connect(func() -> void: _player.external_sprint = true)
 	_sprint_btn.button_up.connect(func() -> void: _player.external_sprint = false)
 	_menu_btn.pressed.connect(func() -> void: set_pause(true))
-	_pickup_btn.pressed.connect(_pickup_near_item)
+	_pickup_btn.pressed.connect(_interact_near)
 	_floor_items = $Items.get_children()
-	for item_id in ["battery", "drink", "memo1", "memo2", "memo3", "key"]:
+	_memos[DIARY_TITLE] = DIARY_BODY
+	_students = $Students.get_children()
+	for item_id in ["battery", "drink", "diary", "frag1", "frag2", "frag3", "frag4"]:
 		var btn: Button = $HUD/PauseLayer.get_node(ITEM_BUTTONS[item_id])
 		btn.pressed.connect(_select_item.bind(item_id))
 	$HUD/PauseLayer/UseButton.pressed.connect(_use_selected_item)
@@ -255,7 +162,7 @@ func _ready() -> void:
 	_touch_mode = DisplayServer.is_touchscreen_available()
 	_apply_touch_mode()
 	_update_objective()
-	show_message("階段を上がって、2階で出口の鍵を探そう", 3.5)
+	show_message("屋上から校舎へ降りて、日記の破片を探そう", 3.5)
 	_audio_bgm("bgm_horror")
 
 
@@ -276,7 +183,7 @@ func _audio_se(slot: String) -> void:
 
 
 func _update_objective() -> void:
-	_objective.text = "目標： 1階の出口まで逃げ切れ！" if _has_key else "目標： 2階で鍵を見つけて、1階の出口から脱出しよう"
+	_objective.text = "目標： 校内を探索して、日記の破片を探そう（%d/%d）" % [_fragments, FRAGMENT_TOTAL]
 
 
 func show_message(text: String, dur: float) -> void:
@@ -302,22 +209,16 @@ func _process(delta: float) -> void:
 			str(_player.is_on_floor()), " ".join(_ev_log)]
 	_elapsed += delta
 	_player.external_move = _joystick.value
-	if not _chaser_on and _elapsed > chaser_start_delay:
+	if chaser_enabled and not _chaser_on and _elapsed > chaser_start_delay:
 		_activate_chaser()
 		show_message("……何か、近づいてくる！", 3.0)
-	if _key_node != null and is_instance_valid(_key_node):
-		if _h_dist(_player.global_position, _key_node.global_position) < _key_node.pickup_distance \
-				and absf(_player.global_position.y - _key_node.global_position.y) < 1.6:
-			_collect_key()
-	_exit_warn = maxf(_exit_warn - delta, 0.0)
-	if _h_dist(_player.global_position, _exit.global_position) < _exit.clear_distance \
-			and absf(_player.global_position.y - _exit.global_position.y) < 1.6:
-		if _has_key:
-			_finish(true)
-			return
-		elif _exit_warn <= 0.0:
-			show_message("出口の鍵が必要だ", 1.6)
-			_exit_warn = exit_warn_interval
+	_gate_warn = maxf(_gate_warn - delta, 0.0)
+	if _gate != null and not _gate.is_open \
+			and _h_dist(_player.global_position, _gate.global_position) < _gate.interact_distance \
+			and absf(_player.global_position.y - _gate.global_position.y) < 1.6:
+		if _gate_warn <= 0.0:
+			show_message(_gate.locked_message, 2.6)
+			_gate_warn = gate_warn_interval
 	if _chaser_on:
 		var d := _player.global_position.distance_to(_chaser.global_position)
 		_danger.color.a = clampf(1.0 - d / danger_range, 0.0, 1.0) * danger_max_alpha
@@ -330,7 +231,7 @@ func _process(delta: float) -> void:
 	if _flicker_t <= 0.0 and not _ceil_lights.is_empty():
 		_flicker_t = randf_range(0.06, 0.5)
 		var lamp: OmniLight3D = _ceil_lights[randi() % _ceil_lights.size()]
-		lamp.light_energy = randf_range(0.15, 0.6)
+		lamp.light_energy = randf_range(0.42, 0.6)
 	if _msg_t > 0.0:
 		_msg_t -= delta
 		_msg.modulate.a = clampf(_msg_t, 0.0, 1.0)
@@ -347,20 +248,6 @@ func _process(delta: float) -> void:
 func _activate_chaser() -> void:
 	_chaser_on = true
 	_chaser.active = true
-
-
-func _collect_key() -> void:
-	_has_key = true
-	_key_node.queue_free()
-	_key_node = null
-	_exit.set_open()
-	_chaser.speed = _chaser.speed_after_key
-	if not _chaser_on:
-		_activate_chaser()
-	_audio_se("horror_key")
-	_refresh_menu()
-	show_message("出口の鍵を手に入れた！　1階の出口へ急げ！", 3.5)
-	_update_objective()
 
 
 func _finish(clear: bool) -> void:
@@ -385,7 +272,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
 		if not get_tree().paused and not _finished:
-			_pickup_near_item()
+			_interact_near()
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed and not _touch_mode:
@@ -505,7 +392,7 @@ func set_pause(v: bool) -> void:
 			cam.v_offset = 0.0
 
 
-## 近くの床アイテムを探して「拾う」プロンプトを出し入れする。
+## 近くの床アイテム／生徒を探してプロンプトを出し入れする。
 func _update_near_item() -> void:
 	_near_item = null
 	var best := INF
@@ -517,11 +404,43 @@ func _update_near_item() -> void:
 				and absf(_player.global_position.y - item.global_position.y) < 1.6:
 			best = d
 			_near_item = item
-	if _near_item != null:
+	_near_student = null
+	var best_student := INF
+	for student in _students:
+		if not is_instance_valid(student):
+			continue
+		var d := _h_dist(_player.global_position, student.global_position)
+		if d < student.talk_distance and d < best_student \
+				and absf(_player.global_position.y - student.global_position.y) < 1.6:
+			best_student = d
+			_near_student = student
+	if _near_item != null and (_near_student == null or best <= best_student):
 		_pickup_btn.text = "%sを拾う" % _near_item.display_name
+		_pickup_btn.visible = true
+	elif _near_student != null:
+		_pickup_btn.text = "生徒に話しかける"
 		_pickup_btn.visible = true
 	else:
 		_pickup_btn.visible = false
+
+
+## プロンプトボタン／Eキー: 近い方の対象に作用する（拾う／話しかける）。
+func _interact_near() -> void:
+	if _finished or get_tree().paused:
+		return
+	_update_near_item()
+	if _near_item != null and _pickup_btn.visible and _pickup_btn.text.ends_with("を拾う"):
+		_pickup_near_item()
+	elif _near_student != null:
+		_talk_near_student()
+
+
+func _talk_near_student() -> void:
+	if _near_student == null or not is_instance_valid(_near_student):
+		return
+	_near_student.talk(_player.global_position)
+	_audio_se("horror_talk")
+	show_message(_near_student.dialogue, 4.0)
 
 
 func _pickup_near_item() -> void:
@@ -533,13 +452,20 @@ func _pickup_near_item() -> void:
 	_floor_items.erase(item)
 	if item.item_id == "memo":
 		_memos[item.memo_title] = item.memo_body
-		_selected = "memo" + item.memo_title.substr(item.memo_title.length() - 1)
+		_fragments += 1
+		_selected = "frag" + item.memo_title.substr(item.memo_title.length() - 1)
+		_update_objective()
 	else:
 		_counts[item.item_id] = int(_counts.get(item.item_id, 0)) + 1
 		_selected = item.item_id
 	_item_defs[item.item_id] = {"name": item.display_name, "desc": item.description}
 	_audio_se("horror_pickup")
-	show_message("%sを拾った" % item.display_name, 2.2)
+	if item.item_id == "memo" and _fragments >= FRAGMENT_TOTAL:
+		show_message("日記の破片が全部そろった。……でも、名前だけが読めない", 4.0)
+	elif item.item_id == "memo":
+		show_message("%sを拾った（%d/%d）" % [item.display_name, _fragments, FRAGMENT_TOTAL], 2.6)
+	else:
+		show_message("%sを拾った" % item.display_name, 2.2)
 	item.queue_free()
 	_refresh_menu()
 
@@ -572,27 +498,30 @@ func _refresh_menu() -> void:
 	var rows := {
 		"battery": "乾電池 ×%d" % int(_counts["battery"]),
 		"drink": "スタミナドリンク ×%d" % int(_counts["drink"]),
-		"memo1": "謎のメモ1" if _memos.has("謎のメモ1") else "謎のメモ1（未取得）",
-		"memo2": "謎のメモ2" if _memos.has("謎のメモ2") else "謎のメモ2（未取得）",
-		"memo3": "謎のメモ3" if _memos.has("謎のメモ3") else "謎のメモ3（未取得）",
-		"key": KEY_NAME if _has_key else KEY_NAME + "（未取得）",
+		"diary": DIARY_TITLE,
+		"frag1": "日記の破片1" if _memos.has("日記の破片1") else "日記の破片1（未取得）",
+		"frag2": "日記の破片2" if _memos.has("日記の破片2") else "日記の破片2（未取得）",
+		"frag3": "日記の破片3" if _memos.has("日記の破片3") else "日記の破片3（未取得）",
+		"frag4": "日記の破片4" if _memos.has("日記の破片4") else "日記の破片4（未取得）",
 	}
 	for item_id in rows:
 		var btn: Button = layer.get_node(ITEM_BUTTONS[item_id])
 		btn.text = ("▶ " if item_id == _selected else "") + rows[item_id]
-		var icon_path := str(ITEM_DEFS[item_id.trim_suffix("1").trim_suffix("2").trim_suffix("3")]["icon"]) \
-			if not item_id.begins_with("memo") else str(ITEM_DEFS["memo"]["icon"])
+		var def_key: String = item_id
+		if item_id.begins_with("frag"):
+			def_key = "frag"
+		var icon_path := str(ITEM_DEFS[def_key]["icon"])
 		if ResourceLoader.exists(icon_path):
 			btn.icon = load(icon_path)
 	var title := ""
 	var body := ""
 	var usable := false
-	if _selected.begins_with("memo"):
-		title = "謎のメモ" + _selected.substr(4)
-		body = str(_memos.get(title, "まだ拾っていない。迷路のどこかに落ちているはずだ。"))
-	elif _selected == "key":
-		title = KEY_NAME
-		body = KEY_DESC if _has_key else "まだ持っていない。2階の奥で探そう。"
+	if _selected == "diary":
+		title = DIARY_TITLE
+		body = DIARY_BODY
+	elif _selected.begins_with("frag"):
+		title = "日記の破片" + _selected.substr(4)
+		body = str(_memos.get(title, "まだ拾っていない。校内のどこかに落ちているはずだ。"))
 	else:
 		var def: Dictionary = _item_defs.get(_selected, {})
 		title = str(def.get("name", "乾電池" if _selected == "battery" else "スタミナドリンク"))
@@ -604,7 +533,7 @@ func _refresh_menu() -> void:
 	use_btn.visible = _selected in ["battery", "drink"]
 	use_btn.disabled = not usable
 	use_btn.text = "使う" if usable else "持っていない"
-	var goal := "目標： 1階の出口まで逃げ切れ！" if _has_key else "目標： 2階で鍵を見つけて、1階の出口から脱出しよう"
-	var controls := "操作： 左スティック移動／右ドラッグ視点／ダッシュ・ライトボタン／近づいて「拾う」" \
-		if _touch_mode else "操作： WASD移動／マウス視点／Shiftダッシュ／Fライト／E拾う／Pメニュー"
+	var goal := "目標： 校内を探索して、日記の破片を探そう（%d/%d）" % [_fragments, FRAGMENT_TOTAL]
+	var controls := "操作： 左スティック移動／右ドラッグ視点／ダッシュ・ライトボタン／近づいて「拾う・話しかける」" \
+		if _touch_mode else "操作： WASD移動／マウス視点／Shiftダッシュ／Fライト／E拾う・話しかける／Pメニュー"
 	layer.get_node("ObjectiveHelp").text = goal + "\n" + controls

@@ -36,8 +36,8 @@
 | vampire_enemy_knight | `assets/images/vampire_enemy_knight.png` | 聖騎士 | 透過PNG | 無ければダミー表示 |
 | item_battery | `assets/images/item_battery.png` | 乾電池アイコン（メニュー） | 透過PNG | 無ければ文字のみ |
 | item_drink | `assets/images/item_drink.png` | スタミナドリンクアイコン（メニュー） | 透過PNG | 無ければ文字のみ |
-| item_memo | `assets/images/item_memo.png` | 謎のメモアイコン（メニュー） | 透過PNG | 無ければ文字のみ |
-| item_key | `assets/images/item_key.png` | 出口の鍵アイコン（メニュー） | 透過PNG | 無ければ文字のみ |
+| item_memo | `assets/images/item_memo.png` | 日記の破片アイコン（メニュー） | 透過PNG | 無ければ文字のみ |
+| item_diary | `assets/images/item_diary.png` | 日記の破れた紙アイコン（メニュー） | 透過PNG | 無ければ文字のみ |
 
 ## 動画
 
@@ -56,12 +56,12 @@ BGM は OGG ループ、SE は WAV（長め・ループは OGG）。実ファイ
 | bgm_fairy | `assets/audio/bgm/bgm_fairy.ogg` | 妖精BGM | ゲーム開始から終了まで | ループ |
 | bgm_vampire | `assets/audio/bgm/bgm_vampire.ogg` | 吸血鬼BGM | ゲーム開始から終了まで | ループ |
 | ui_confirm | `assets/audio/se/ui_confirm.wav` | UI決定音 | メニューのボタンを押した時に1回 | |
-| horror_key | `assets/audio/se/horror_key.wav` | 鍵取得音 | 鍵を拾った時に1回 | |
 | horror_pickup | `assets/audio/se/horror_pickup.wav` | アイテム取得音 | 床アイテムを拾った時に1回 | |
 | horror_item_use | `assets/audio/se/horror_item_use.wav` | アイテム使用音 | メニューでアイテムを使った時に1回 | |
+| horror_talk | `assets/audio/se/horror_talk.wav` | 会話音 | 生徒に話しかけた時に1回 | |
 | horror_caught | `assets/audio/se/horror_caught.wav` | 捕獲音 | つかまった時に1回 | |
 | horror_clear | `assets/audio/se/horror_clear.wav` | 脱出音 | 脱出成功時に1回 | |
-| horror_heartbeat | `assets/audio/se/horror_heartbeat.ogg` | 心臓音 | 追跡者活動中、近いほど大きく | ループ、音量は距離で変化 |
+| horror_heartbeat | `assets/audio/se/horror_heartbeat.ogg` | 心臓音 | 追跡者活動中、近いほど大きく | ループ、音量は距離で変化。学校編では追跡者未登場のため鳴らない |
 | sniper_shot | `assets/audio/se/sniper_shot.wav` | 射撃音 | 撃った時に1回 | |
 | sniper_reload | `assets/audio/se/sniper_reload.wav` | 装填音 | リロード開始時に1回 | |
 | sniper_hit | `assets/audio/se/sniper_hit.wav` | 命中音 | 敵に当たった時に1回 | |
@@ -81,7 +81,8 @@ BGM は OGG ループ、SE は WAV（長め・ループは OGG）。実ファイ
 
 | スロット | パス | 用途 | 想定サイズ | アニメ（クリップ名） | 備考 |
 |---|---|---|---|---|---|
-| chaser | `assets/models/chaser.glb` | 追跡者 | 身長 約2.0m、原点は足元、正面 -Z | なし（呼吸・揺れはコード側） | 無ければ黒い体＋赤い目のダミー。表示スケール0.7・Y軸180度回転は `@export` で調整可。顔の造形は入れない（黒い影として扱う） |
+| chaser | `assets/models/chaser.glb` | 追跡者（学校編では未登場） | 身長 約2.0m、原点は足元、正面 -Z | なし（呼吸・揺れはコード側） | 無ければ黒い体＋赤い目のダミー。表示スケール0.7・Y軸180度回転は `@export` で調整可。顔の造形は入れない（黒い影として扱う） |
 | item_battery | `assets/models/item_battery.glb` | 床の乾電池 | 高さ約0.4m、原点は中心 | なし（回転・上下動はコード側） | 無ければ緑の円柱ダミー |
 | item_drink | `assets/models/item_drink.glb` | 床のスタミナドリンク | 高さ約0.5m、原点は中心 | なし | 無ければ青い円柱ダミー |
-| item_memo | `assets/models/item_memo.glb` | 床の謎のメモ | A4程度の紙、原点は中心 | なし | 無ければ白い板ダミー。本文は `horror_world.tscn` の各メモの `memo_body` で編集 |
+| item_memo | `assets/models/item_memo.glb` | 床の日記の破片 | A4程度の紙、原点は中心 | なし | 無ければ白い板ダミー。本文は `horror_world.tscn` の Fragment1〜4 の `memo_body` で編集 |
+| student | `assets/models/student.glb` | 校内の生徒 | 身長 約1.6m、原点は足元、正面 -Z | なし（歩行の上下動はコード側） | 無ければ制服色のダミー人物。台詞は `horror_world.tscn` の Student1〜9 の `dialogue` で編集 |
